@@ -551,6 +551,42 @@
     .fl a:hover { color:var(--t2); }
     .fc2 { color:var(--t3); font-size:12px; }
 
+    /* ═══════════════ NAV DROPDOWN ═══════════════ */
+    .n-drop-wrap { position: relative; }
+    .n-drop-btn {
+      color: var(--t2); font-size: 14px; font-weight: 500;
+      cursor: pointer; white-space: nowrap; transition: color .2s;
+      user-select: none;
+    }
+    .n-drop-wrap:hover .n-drop-btn,
+    .n-drop-wrap.open .n-drop-btn { color: var(--t); }
+    .n-drop {
+      position: absolute; top: calc(100% + 14px); left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15,15,19,0.97);
+      border: 1px solid var(--b);
+      border-radius: 14px;
+      padding: 8px;
+      display: flex; flex-direction: column; gap: 2px;
+      min-width: 210px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+      opacity: 0; pointer-events: none;
+      transform: translateX(-50%) translateY(-6px);
+      transition: opacity .18s, transform .18s;
+    }
+    .n-drop-wrap.open .n-drop {
+      opacity: 1; pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .n-drop a {
+      display: block; padding: 10px 14px;
+      color: var(--t2) !important; font-size: 13px; font-weight: 500;
+      border-radius: 9px; text-decoration: none;
+      transition: background .15s, color .15s;
+    }
+    .n-drop a:hover { background: rgba(255,255,255,0.07); color: var(--t) !important; }
+
     /* ═══════════════ REVEAL ═══════════════ */
     .rv { opacity:0; transform:translateY(24px); transition:opacity .65s ease,transform .65s ease; }
     .rv.in { opacity:1; transform:translateY(0); }
@@ -612,7 +648,14 @@
     <a href="#how"      data-i18n="n_how">Яаж ажилладаг</a>
     <a href="#comm"     data-i18n="n_comm">Нийгэмлэг</a>
     <a href="#contact"  data-i18n="n_cont">Холбоо барих</a>
-    <a href="privacy.html" data-i18n="n_priv">Нууцлал</a>
+    <div class="n-drop-wrap" onmouseenter="this.classList.add('open')" onmouseleave="this.classList.remove('open')">
+      <span class="n-drop-btn" data-i18n="n_legal">Нууцлал ▾</span>
+      <div class="n-drop">
+        <a href="privacy.html" data-i18n="fp">Нууцлалын бодлого</a>
+        <a href="terms.html"   data-i18n="ft">Үйлчилгээний нөхцөл</a>
+        <a href="refund.html"  data-i18n="fr">Буцаан олгох бодлого</a>
+      </div>
+    </div>
   </div>
   <div class="n-right">
     <div class="ls">
@@ -907,7 +950,7 @@
 <script>
 const T = {
   mn:{
-    n_feat:'Боломжууд',n_how:'Яаж ажилладаг',n_comm:'Нийгэмлэг',n_cont:'Холбоо барих',n_priv:'Нууцлал',n_dl:'Апп татах',
+    n_feat:'Боломжууд',n_how:'Яаж ажилладаг',n_comm:'Нийгэмлэг',n_cont:'Холбоо барих',n_legal:'Хууль ▾',n_priv:'Нууцлал',n_dl:'Апп татах',
     h_badge:'Солонгост Монголчуудын Апп',
     h1:'Монголчуудын',h2:'Нийгэмлэг',h3:'Солонгост',
     h_sub:'Олон сонирхолтой Эвентүүдэд оролцож, өөрийн сонирхлын клуб-үүдэд элсэж, Хоорондоо холбоо барьж шинэ хүрээлэлтэй болох арга зам нь K-Bridge шүү :)',
@@ -935,7 +978,7 @@ const T = {
     fp:'Нууцлалын бодлого',fc:'Холбоо барих',ft:'Үйлчилгээний нөхцөл',fr:'Буцаан олгох бодлого',
   },
   ko:{
-    n_feat:'기능',n_how:'이용 방법',n_comm:'커뮤니티',n_cont:'문의하기',n_priv:'개인정보',n_dl:'앱 다운로드',
+    n_feat:'기능',n_how:'이용 방법',n_comm:'커뮤니티',n_cont:'문의하기',n_legal:'약관 ▾',n_priv:'개인정보',n_dl:'앱 다운로드',
     h_badge:'한국 몽골인 커뮤니티 앱',
     h1:'한국의',h2:'몽골인',h3:'커뮤니티',
     h_sub:'흥미로운 이벤트에 참여하고, 관심 있는 클럽에 가입하고, 서로 연결되어 새로운 인연을 만드는 방법은 바로 K-Bridge예요 :)',
@@ -963,7 +1006,7 @@ const T = {
     fp:'개인정보처리방침',fc:'연락처',ft:'이용약관',fr:'환불정책',
   },
   en:{
-    n_feat:'Features',n_how:'How it works',n_comm:'Community',n_cont:'Contact',n_priv:'Privacy',n_dl:'Download App',
+    n_feat:'Features',n_how:'How it works',n_comm:'Community',n_cont:'Contact',n_legal:'Legal ▾',n_priv:'Privacy',n_dl:'Download App',
     h_badge:'The App for Mongolians in Korea',
     h1:'Mongolians',h2:'Community',h3:'in Korea',
     h_sub:'Join exciting events, become part of clubs you love, connect with each other and build a whole new circle — that\'s K-Bridge :)',
