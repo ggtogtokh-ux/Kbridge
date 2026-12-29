@@ -14,7 +14,7 @@
       go: (n) => `${n}: саналаа өгөх`, sending: 'Илгээж байна', done: (n) => `Таны санал: ${n}`, next: (n) => `Дараагийнх: ${n}`, all: 'Та гурван ангилалд бүгдэд нь саналаа өглөө. Баярлалаа.', voted: 'Та энэ ангилалд саналаа өгсөн байна.',
       top: 'Одоогийн дүн', empty: 'Одоогоор санал ороогүй байна.', soon: 'Санал хураалт удахгүй нээгдэнэ.',
       closed: 'Санал хураалт дууслаа', noList: 'Нэр дэвшигч бүртгэгдээгүй байна.', loading: 'Ачаалж байна',
-      left: 'Үлдсэн хугацаа', vote: 'Санал өгөх', chart: 'Санал хураалтын дүн', total: 'нийт санал', gap: (n) => `Зөрүү: ${n} санал`, tie: 'Тэнцүү байна', rest: 'Бусад', win: 'Ялагч', lead: 'Тэргүүлж байна', place: (n) => `${n}-р байр`, dot: 'Нэг цэг нь нийт саналын 1%', big: 'Том дэлгэцээр харах',
+      best: (c) => `2026-2027 оны ${c}`, left: 'Үлдсэн хугацаа', vote: 'Санал өгөх', chart: 'Санал хураалтын дүн', total: 'нийт санал', gap: (n) => `Зөрүү: ${n} санал`, tie: 'Тэнцүү байна', rest: 'Бусад', win: 'Ялагч', lead: 'Тэргүүлж байна', place: (n) => `${n}-р байр`, dot: 'Нэг цэг нь нийт саналын 1%', big: 'Том дэлгэцээр харах',
       foot: 'Нэг төхөөрөмжөөс ангилал бүрт нэг санал авна.',
       e_net: 'Холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоорой.', retry: 'Дахин оролдох',
       e_limit: 'Энэ сүлжээнээс хэт олон санал ирсэн байна. Гар утасныхаа датагаар оролдоорой.',
@@ -30,7 +30,7 @@
       go: (n) => `${n}에게 투표하기`, sending: '전송 중', done: (n) => `내 투표: ${n}`, next: (n) => `다음: ${n}`, all: '세 부문 모두 투표하셨습니다. 감사합니다.', voted: '이 부문에 이미 투표하셨습니다.',
       top: '현재 순위', empty: '아직 투표가 없습니다.', soon: '투표가 곧 시작됩니다.',
       closed: '투표가 종료되었습니다', noList: '등록된 후보가 없습니다.', loading: '불러오는 중',
-      left: '남은 시간', vote: '투표하기', chart: '개표 현황', total: '총 투표수', gap: (n) => `${n}표 차`, tie: '동률', rest: '기타', win: '당선', lead: '1위', place: (n) => `${n}위`, dot: '점 하나는 전체 투표의 1%입니다', big: '큰 화면으로 보기',
+      best: (c) => `2026-2027 ${c}`, left: '남은 시간', vote: '투표하기', chart: '개표 현황', total: '총 투표수', gap: (n) => `${n}표 차`, tie: '동률', rest: '기타', win: '당선', lead: '1위', place: (n) => `${n}위`, dot: '점 하나는 전체 투표의 1%입니다', big: '큰 화면으로 보기',
       foot: '기기 한 대당 부문별로 한 표만 가능합니다.',
       e_net: '연결하지 못했습니다. 인터넷을 확인하고 다시 시도해 주세요.', retry: '다시 시도',
       e_limit: '이 네트워크에서 투표가 너무 많습니다. 모바일 데이터로 시도해 주세요.',
@@ -46,7 +46,7 @@
       go: (n) => `Vote for ${n}`, sending: 'Sending', done: (n) => `Your vote: ${n}`, next: (n) => `Next: ${n}`, all: 'You have voted in all three categories. Thank you.', voted: 'You have already voted in this category.',
       top: 'Current standings', empty: 'No votes yet.', soon: 'Voting opens soon.',
       closed: 'Voting has ended', noList: 'No nominees yet.', loading: 'Loading',
-      left: 'Time left', vote: 'Vote', chart: 'Live results', total: 'total votes', gap: (n) => `Lead: ${n} ${n === 1 ? 'vote' : 'votes'}`, tie: 'Tied', rest: 'Others', win: 'Winner', lead: 'Leading', place: (n) => `#${n}`, dot: 'Each dot is 1% of all votes', big: 'Open the big screen',
+      best: (c) => `${c} 2026-2027`, left: 'Time left', vote: 'Vote', chart: 'Live results', total: 'total votes', gap: (n) => `Lead: ${n} ${n === 1 ? 'vote' : 'votes'}`, tie: 'Tied', rest: 'Others', win: 'Winner', lead: 'Leading', place: (n) => `#${n}`, dot: 'Each dot is 1% of all votes', big: 'Open the big screen',
       foot: 'One vote per category from each device.',
       e_net: 'Couldn\'t connect. Check your internet and try again.', retry: 'Try again',
       e_limit: 'Too many votes from this network. Try using mobile data.',
@@ -270,8 +270,8 @@
     } else if (data.status === 'closed') {
       const res = data.results[cat];
       const winners = res.filter((r) => r.votes === res[0].votes);
-      if (winners.length) out.push(el('div', { className: 'ny-win' }, el('span', {}, s[cat]),
-        ...winners.map((w) => el('strong', {}, w.name)), el('span', {}, s.votes(winners[0].votes))));
+      if (winners.length) out.push(el('div', { className: `ny-win${cat === 'club' ? ' sq' : ''}` }, el('span', {}, s.best(s[cat])),
+        el('div', { className: 'ny-winners' }, ...winners.map((w) => el('div', {}, picture(w), el('strong', {}, w.name)))), el('span', {}, s.votes(winners[0].votes))));
       out.push(standings(10));
     } else if (mine[cat]) {
       out.push(el('p', { className: 'ny-note done' }, typeof mine[cat] === 'string' ? s.done(mine[cat]) : s.voted));
@@ -309,9 +309,22 @@
     timerBox.classList.toggle('last', left <= 60);
     if (left === 0 && ended !== data.endsAt) { ended = data.endsAt; setTimeout(refresh, 400); }
   }
+  // Ялагч гармагц нэг удаа салют, конфетти буудна
+  const fxCanvas = el('canvas', { className: 'ny-fx', 'aria-hidden': 'true' });
+  let partied = 0;
+  function party() {
+    const key = data?.status === 'closed' && CATS.some((k) => data.totals[k]) ? `r${data.round}` : 0;
+    if (key === partied) return;
+    partied = key;
+    if (!key || !window.Celebrate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.body.append(fxCanvas);
+    const fx = window.Celebrate(fxCanvas);
+    fx.start(); setTimeout(fx.ease, 7000); setTimeout(() => fxCanvas.remove(), 16000);
+    tabs.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
   async function refresh() {
     try { data = await api({ action: 'state' }); skew = data.now ? data.now - Date.now() : 0; if (data.round > round) { round = data.round; mine = {}; } failed = false; } catch { failed = true; }
-    paint(); tick();
+    paint(); tick(); party();
   }
 
   const snow = el('div', { className: 'ny-snow', 'aria-hidden': 'true' }, ...Array.from({ length: 22 }, (_, i) =>

@@ -104,8 +104,35 @@
     .wall li { min-width: 0; }
     .wall .face { width: 100%; height: var(--h); border-radius: .7rem; font-size: 3.4rem; }
     .wall p { font-size: 1.15rem; font-weight: 700; margin-top: .4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* Ялагч зарлах үзүүлбэр */
+    .screen > .show { position: absolute; inset: 0; z-index: 10; overflow: hidden; display: grid; place-items: center; text-align: center; background: linear-gradient(rgba(20,3,5,.62), rgba(20,3,5,.86)), url(newyear-stage.jpg) 50% 12% / cover; }
+    .show::before { content: ''; position: absolute; left: 50%; top: 50%; width: 130rem; height: 130rem; margin: -65rem; background: repeating-conic-gradient(rgba(243,196,107,.17) 0 7deg, transparent 7deg 20deg); -webkit-mask-image: radial-gradient(#000 8%, transparent 62%); mask-image: radial-gradient(#000 8%, transparent 62%); opacity: 0; transition: opacity .8s; animation: rays 60s linear infinite; }
+    .show.on::before { opacity: 1; }
+    @keyframes rays { to { transform: rotate(360deg); } }
+    .show canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+    .stage { position: relative; z-index: 2; width: 72rem; display: flex; flex-direction: column; align-items: center; }
+    .stage .year { font-size: 2.5rem; font-weight: 800; color: #fff; }
+    .stage h2 { font-size: 6.6rem; font-weight: 900; letter-spacing: -.04em; line-height: 1.12; background: linear-gradient(#FFF1C9, var(--gold) 48%, #B8741F 62%, #FFDF97); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .crowns { display: flex; justify-content: center; gap: 2rem; margin-top: 1.4rem; }
+    .crown { width: 21rem; }
+    .crown .face { width: 21rem; height: 25rem; border-radius: 1.8rem; border: .5rem solid rgba(255,255,255,.28); font-size: 11rem; }
+    .crown.sq .face { height: 21rem; object-position: center; background-color: #fff; }
+    .crown span.face { background: #3A1418; }
+    .on .crown .face { border-color: var(--gold); animation: crown .8s cubic-bezier(.2,1.5,.4,1); }
+    @keyframes crown { from { transform: scale(.55); opacity: 0; } }
+    .stage .who { font-size: 5.6rem; font-weight: 900; letter-spacing: -.035em; line-height: 1.12; margin-top: 1.2rem; min-height: 6.3rem; overflow-wrap: anywhere; }
+    .stage .who.long { font-size: 3.8rem; }
+    .on .who { animation: rise .7s .15s var(--ease) backwards; }
+    @keyframes rise { from { transform: translateY(3rem); opacity: 0; } }
+    .stage .score { font-size: 2.1rem; font-weight: 700; color: rgba(255,255,255,.88); min-height: 2.8rem; font-variant-numeric: tabular-nums; }
+    .podium { display: flex; justify-content: center; gap: 2.6rem; margin-top: 2.4rem; }
+    .podium > div { width: 21rem; }
+    .podium .crown .face { width: 21rem; height: 21rem; }
+    .podium p { font-size: 1.8rem; font-weight: 800; color: var(--gold); margin-bottom: .9rem; }
+    .podium strong { display: block; font-size: 2.5rem; font-weight: 900; line-height: 1.15; margin-top: 1rem; overflow-wrap: anywhere; }
+    .tabs .reveal { color: #2A0A05; background: var(--gold); border-color: var(--gold); }
     [hidden] { display: none !important; }
-    @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) { .screen > :not(.show), .screen > :not(.show) * { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
@@ -116,6 +143,7 @@
     <span class="kicker">K-Bridge 2026-2027 сонгууль</span>
     <div class="right"><span id="clock"></span><span class="state wait" id="state" role="status">Холбогдож байна</span></div>
   </header>
+  <section class="show" id="show" aria-live="polite" hidden><div class="stage" id="stage"></div><canvas id="fx" aria-hidden="true"></canvas></section>
   <div class="final10" id="final10" aria-hidden="true" hidden></div>
   <section class="duel">
     <div class="side a none" id="a"></div>
@@ -133,6 +161,7 @@
     <aside class="qr" id="qr" hidden><p>Саналаа<br />өгөөрэй<small>k-bridge.app/<br />vote.html</small></p><img src="vote-qr.svg" alt="Санал өгөх хуудасны QR код" /></aside>
   </section>
 </main>
+<script src="celebrate.js?v=1"></script>
 <script>
 (() => {
   const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -257,7 +286,8 @@
 
   function paint() {
     $('title').textContent = CATS[cat];
-    [...$('tabs').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i < 3 ? KEYS[i] === cat : auto)));
+    [...$('tabs').children].slice(0, 4).forEach((b, i) => b.setAttribute('aria-pressed', String(i < 3 ? KEYS[i] === cat : auto)));
+    revealButton.hidden = !(data?.status === 'closed' && KEYS.some((k) => data.totals[k]));
     const st = $('state');
     if (down) {
       st.className = 'state wait';
@@ -298,11 +328,68 @@
   function arm() { clearTimeout(timer); if (auto) timer = setTimeout(() => show(KEYS[(KEYS.indexOf(cat) + 1) % 3]), ROTATE); }
   function setAuto(v) { auto = v; paint(); arm(); }
 
+  // Ялагч зарлах үзүүлбэр: ангилал бүрийг ээлжлэн, төгсгөлд нь бүх ялагчийг хамтад нь
+  const YEAR = '2026-2027 оны', HOLD = 20000, SPIN = 3800;
+  const fx = Celebrate($('fx')), sfx = Celebrate.sound;
+  let running = 0, skip = null;
+  const winners = (k) => data.results[k].filter((r, _, l) => r.votes === l[0].votes);
+  const delay = (ms) => new Promise((r) => { setTimeout(r, ms); });
+  const pause = (ms) => new Promise((r) => { const h = setTimeout(done, ms); function done() { clearTimeout(h); skip = null; r(); } skip = done; });
+  const crown = (c, k) => { const d = el('div', `crown${k === 'club' ? ' sq' : ''}`); d.append(face(c)); return d; };
+  function endShow() { running++; if (skip) skip(); $('show').hidden = true; $('show').classList.remove('on'); fx.clear(); $('stage').replaceChildren(); }
+
+  async function reveal(k, id) {
+    const stage = $('stage'), frame = el('div', 'crowns'), who = el('p', 'who'), score = el('p', 'score');
+    $('show').classList.remove('on'); fx.ease();
+    stage.replaceChildren(el('p', 'year', YEAR), el('h2', '', CATS[k]), frame, who, score);
+    // Нэр дэвшигчдийн зураг хурдан солигдож, аажмаар удааширна
+    const pool = (k === 'leader' ? data.leaders : k === 'club' ? data.clubs : data.results.member).slice().sort(() => Math.random() - .5).slice(0, 10), pics = pool.map((c) => crown(c, k));
+    sfx.roll(SPIN / 1000);
+    for (let t = 0, i = 0, gap = 90; t < SPIN; t += gap, i++, gap *= 1.13) { frame.replaceChildren(pics[i % pics.length]); await delay(gap); if (id !== running) return; }
+    const win = winners(k), names = win.map((w) => w.name).join(', ');
+    frame.replaceChildren(...win.slice(0, 3).map((w) => crown(w, k)));
+    who.textContent = names; who.classList.toggle('long', names.length > 18);
+    score.textContent = `${pct(share(win[0].votes, data.totals[k]))}, ${votes(win[0].votes)}${win.length > 1 ? ', тэнцэж хамтран ялсан' : ''}`;
+    $('show').classList.add('on'); fx.start({ champagne: true }); sfx.fanfare();
+    await pause(HOLD);
+  }
+
+  async function startShow(justClosed) {
+    if (!data || !KEYS.some((k) => data.totals[k])) return;
+    if (skip) skip();
+    const id = ++running;
+    $('show').hidden = false; $('show').classList.remove('on'); fx.clear();
+    if (justClosed) {
+      $('stage').replaceChildren(el('h2', '', 'Санал хураалт дууслаа'), el('p', 'year', 'Ялагчдыг зарлая'));
+      // Сүүлийн секундэд орсон саналууд бүрэн тооцогдтол хүлээгээд дүнг дахин авна
+      await delay(4500); if (id !== running) return;
+      await poll(); if (id !== running) return;
+    }
+    const keys = KEYS.filter((k) => data.totals[k]);
+    for (const k of keys) { await reveal(k, id); if (id !== running) return; }
+    if (keys.length > 1) {
+      const row = el('div', 'podium');
+      keys.forEach((k) => { const d = el('div'), w = winners(k); d.append(el('p', '', CATS[k]), crown(w[0], k), el('strong', '', w.map((x) => x.name).join(', '))); row.append(d); });
+      $('stage').replaceChildren(el('p', 'year', YEAR), el('h2', '', 'Шилдгүүд'), row);
+      fx.start(); sfx.fanfare();
+    }
+  }
+
   KEYS.forEach((k) => { const b = el('button', '', CATS[k]); b.onclick = () => { auto = false; show(k); }; $('tabs').append(b); });
   const autoButton = el('button', '', 'Автомат'); autoButton.onclick = () => setAuto(!auto); $('tabs').append(autoButton);
+  const revealButton = el('button', 'reveal', 'Ялагчийг зарлах'); revealButton.hidden = true; revealButton.onclick = () => startShow(); $('tabs').append(revealButton);
+  addEventListener('pointerdown', sfx.unlock); addEventListener('keydown', sfx.unlock);
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (['1', '2', '3'].includes(e.key)) { auto = false; show(KEYS[e.key - 1]); }
+    if (e.code === 'KeyM') { sfx.toggle(); return; }
+    if (!$('show').hidden) {
+      if (e.key === 'Escape') endShow();
+      else if ([' ', 'ArrowRight', 'Enter', 'PageDown'].includes(e.key)) { e.preventDefault(); if (skip) skip(); }
+      else if (e.code === 'KeyW') startShow();
+      if (e.code !== 'KeyF') return;
+    }
+    if (e.code === 'KeyW' && data?.status === 'closed') startShow();
+    else if (['1', '2', '3'].includes(e.key)) { auto = false; show(KEYS[e.key - 1]); }
     else if (e.key === ' ') { e.preventDefault(); setAuto(!auto); }
     else if (e.code === 'KeyF') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
   });
@@ -312,7 +399,10 @@
     try {
       const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"action":"state"}', signal: AbortSignal.timeout(8000) });
       if (!r.ok) throw new Error(r.status);
+      const before = data?.status;
       data = await r.json(); skew = data.now ? data.now - Date.now() : 0; lastOk = new Date(); down = false;
+      if (before === 'open' && data.status === 'closed') startShow(true);
+      else if (data.status !== 'closed' && !$('show').hidden) endShow();
     } catch { down = true; }
     paint(); tick();
     clearTimeout(poll.t); poll.t = setTimeout(poll, POLL);
