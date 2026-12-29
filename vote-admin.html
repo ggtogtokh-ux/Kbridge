@@ -43,7 +43,7 @@
       <button class="open" id="start"></button>
     </form>
     <button id="toggle"></button>
-    <button id="reload" style="background:#2b1518">Дүн шинэчлэх</button>
+    <button id="reload" style="background:#2b1518">Дүн шинэчлэх, дахин эхлүүлэх</button>
     <div id="results"></div>
   </section>
   <p id="msg" role="alert"></p>
@@ -53,7 +53,7 @@
   const API = ['localhost', '127.0.0.1'].includes(location.hostname) ? '/nyvote' : 'https://asia-northeast3-k-bridge-684ca.cloudfunctions.net/nyvote';
   const NAMES = { leader: 'Шилдэг Leader', club: 'Шилдэг Club', member: 'Шилдэг Member' };
   const LABEL = { soon: 'Эхлээгүй', open: 'Нээлттэй', closed: 'Хаагдсан, ялагч сайт дээр харагдаж байна' };
-  let current, endsAt = null, skew = 0;
+  let current, last, endsAt = null, skew = 0;
   function tick() {
     const left = current === 'open' && endsAt ? Math.max(0, Math.ceil((endsAt - skew - Date.now()) / 1000)) : null;
     $('left').hidden = left == null;
@@ -62,38 +62,54 @@
     if (left === 0) { endsAt = null; setTimeout(call, 400); }
   }
   setInterval(tick, 200);
-  async function call(status, minutes) {
+  async function call(status, minutes, reset) {
     $('msg').textContent = '';
     document.querySelectorAll('button').forEach((b) => { b.disabled = true; });
     try {
       const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'admin', key: $('key').value, status, minutes }) });
+        body: JSON.stringify({ action: 'admin', key: $('key').value, status, minutes, reset }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
-      current = j.status; endsAt = j.endsAt; skew = j.now - Date.now(); tick();
-      $('start').textContent = j.status === 'open' && j.endsAt ? 'Хугацааг шинээр эхлүүлэх' : 'Countdown эхлүүлэх';
-      $('login').hidden = true; $('panel').hidden = false;
-      $('status').textContent = 'Төлөв: ' + LABEL[j.status];
-      $('toggle').textContent = j.status === 'open' ? 'Хааж, ялагчийг зарлах' : j.status === 'closed' ? 'Хугацаагүй дахин нээх' : 'Хугацаагүй нээх';
-      $('toggle').className = j.status === 'open' ? '' : 'open';
-      $('results').replaceChildren(...Object.keys(NAMES).flatMap((k) => {
-        const h = document.createElement('h2'), ol = document.createElement('ol');
-        h.textContent = `${NAMES[k]}: нийт ${j.totals[k]} санал`;
-        j.results[k].slice(0, 10).forEach((x) => { const li = document.createElement('li'); li.textContent = `${x.name}, ${x.votes} санал`; ol.append(li); });
-        return [h, ol];
-      }));
+      show(j);
     } catch (e) {
       $('msg').textContent = e.message === 'bad_key' ? 'Нууц үг буруу байна.' : 'Холбогдож чадсангүй. Дахин оролдоорой.';
     }
     document.querySelectorAll('button').forEach((b) => { b.disabled = false; });
   }
+  function show(j) {
+    last = j;
+    current = j.status; endsAt = j.endsAt; skew = j.now - Date.now(); tick();
+    $('start').textContent = j.status === 'open' && j.endsAt ? 'Хугацааг шинээр эхлүүлэх' : 'Countdown эхлүүлэх';
+    $('login').hidden = true; $('panel').hidden = false;
+    $('status').textContent = 'Төлөв: ' + LABEL[j.status];
+    $('toggle').textContent = j.status === 'open' ? 'Хааж, ялагчийг зарлах' : j.status === 'closed' ? 'Хугацаагүй дахин нээх' : 'Хугацаагүй нээх';
+    $('toggle').className = j.status === 'open' ? '' : 'open';
+    $('results').replaceChildren(...Object.keys(NAMES).flatMap((k) => {
+      const h = document.createElement('h2'), ol = document.createElement('ol');
+      h.textContent = `${NAMES[k]}: нийт ${j.totals[k]} санал`;
+      j.results[k].slice(0, 10).forEach((x) => { const li = document.createElement('li'); li.textContent = `${x.name}, ${x.votes} санал`; ol.append(li); });
+      return [h, ol];
+    }));
+  }
+  // Дүн 5 секунд тутам өөрөө шинэчлэгдэнэ
+  setInterval(async () => {
+    if ($('panel').hidden || document.hidden || $('toggle').disabled) return;
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"action":"state"}' });
+      if (r.ok && !$('toggle').disabled) show(await r.json());
+    } catch { /* дараагийн удаа дахин оролдоно */ }
+  }, 5000);
   $('login').onsubmit = (e) => { e.preventDefault(); call(); };
   $('timed').onsubmit = (e) => {
     e.preventDefault();
     const m = Number($('minutes').value);
     if (confirm(`${m} минутын countdown одоо эхэлнэ. Дуусмагц санал хураалт өөрөө хаагдаж, ялагч сайт дээр гарна. Эхлүүлэх үү?`)) call('open', m);
   };
-  $('reload').onclick = () => call();
+  $('reload').onclick = () => {
+    if (!$('timed').reportValidity()) return;
+    const m = Number($('minutes').value), n = Object.values(last.totals).reduce((a, b) => a + b, 0);
+    if (confirm(`Одоогийн ${n} санал тооцогдохоо больж, бүх дүн 0 болно. ${m} минутын санал хураалт шинээр эхэлнэ. Үргэлжлүүлэх үү?`)) call('open', m, true);
+  };
   $('toggle').onclick = () => {
     if (current === 'open' && !confirm('Санал хураалтыг хааж, ялагчийг сайт дээр харуулах уу?')) return;
     call(current === 'open' ? 'closed' : 'open');

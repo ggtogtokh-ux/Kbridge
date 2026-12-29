@@ -65,9 +65,9 @@
     device = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
     store.set('ny27_device', device);
   }
-  // r3: туршилтын саналыг устгасны дараа хөтчид үлдсэн хуучин тэмдэглэгээг тооцохгүй
-  let mine = {};
-  try { mine = JSON.parse(store.get('ny27_votes_r3')) || {}; } catch { /* эвдэрсэн утга */ }
+  // Санал хураалтыг шинээр эхлүүлбэл (round өөрчлөгдвөл) өмнөх тэмдэглэгээг тооцохгүй
+  let mine = {}, round = 0;
+  try { const m = JSON.parse(store.get('ny27_votes_r4')); if (m) { mine = m.mine || {}; round = m.round || 0; } } catch { /* эвдэрсэн утга */ }
 
   let view = location.hash === '#results' ? 'chart' : 'vote', cat = 'leader', data = null, failed = false, chosen = null, error = '', busy = false, skew = 0, ended = 0, query = '', found = null;
   const t = () => S[document.documentElement.lang] || S.mn;
@@ -230,14 +230,15 @@
     const c = chosen, k = cat;
     busy = true; error = ''; paint();
     try {
-      await api({ action: 'cast', category: k, id: c.id, device });
+      const r = await api({ action: 'cast', category: k, id: c.id, device });
+      if (r.round > round) { mine = {}; round = r.round; }
       mine[k] = c.name;
     } catch (e) {
       if (e.code === 'already_voted') mine[k] = mine[k] || true;
       else error = { closed: t().e_closed, network_limit: t().e_limit, not_found: t().e_gone }[e.code] || t().e_net;
     }
     busy = false;
-    if (mine[k]) { store.set('ny27_votes_r3', JSON.stringify(mine)); chosen = null; found = null; search.value = ''; }
+    if (mine[k]) { store.set('ny27_votes_r4', JSON.stringify({ round, mine })); chosen = null; found = null; search.value = ''; }
     await refresh();
     if (mine[k]) tabs.scrollIntoView({ block: 'start' });
   }
@@ -309,7 +310,7 @@
     if (left === 0 && ended !== data.endsAt) { ended = data.endsAt; setTimeout(refresh, 400); }
   }
   async function refresh() {
-    try { data = await api({ action: 'state' }); skew = data.now ? data.now - Date.now() : 0; failed = false; } catch { failed = true; }
+    try { data = await api({ action: 'state' }); skew = data.now ? data.now - Date.now() : 0; if (data.round > round) { round = data.round; mine = {}; } failed = false; } catch { failed = true; }
     paint(); tick();
   }
 
