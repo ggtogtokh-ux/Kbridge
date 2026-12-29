@@ -110,7 +110,6 @@
     } : { className: `ny-card${mine[cat] === c.name ? ' mine' : ''}` };
     return el(button ? 'button' : 'div', props, picture(c), el('span', { className: 'ny-name' }, c.name),
     c.clubs.length ? el('span', { className: 'ny-club' }, c.clubs.join(', ')) : null,
-    c.bio ? el('span', { className: 'ny-bio' }, c.bio) : null,
     el('span', { className: 'ny-num' }, t().votes(votes)));
   }
   const list = (rows) => el('ul', { className: 'ny-list' }, ...rows.map((r) => el('li', {}, r)));
