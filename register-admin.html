@@ -106,7 +106,7 @@ function person(t) {
 function paint() {
   const n = { pending: 0, paid: 0, used: 0 }; data.tickets.forEach((t) => { n[t.status]++; }); n.all = data.tickets.length;
   $('login').hidden = true; $('panel').hidden = false; $('door').textContent = data.doorCode;
-  $('fresh').textContent = `Жагсаалт 15 секунд тутам өөрөө шинэчлэгдэнэ.${data.settings.price && !(data.settings.bank && data.settings.account && data.settings.holder) ? ' Төлбөр хүлээн авах данс бичигдээгүй байна, доорх Тохиргоонд бичээрэй.' : ''}`;
+  $('fresh').textContent = `Жагсаалт 15 секунд тутам өөрөө шинэчлэгдэнэ.${data.settings.price && !(data.settings.bank && data.settings.account) ? ' Төлбөр хүлээн авах данс бичигдээгүй байна, доорх Тохиргоонд бичээрэй.' : ''}`;
   const box = (v, l) => el('div', {}, el('strong', { textContent: v }), l);
   $('nums').replaceChildren(box(data.settings.open ? 'Нээлттэй' : 'Хаалттай', 'Бүртгэл'), box(n.all + (data.settings.capacity ? ` / ${data.settings.capacity}` : ''), 'Бүртгүүлсэн'), box(n.paid + n.used, 'Төлсөн'), box(n.used, 'Орсон'));
   $('tabs').replaceChildren(...Object.keys(LABEL).map((k) => { const b = el('button', { type: 'button', textContent: `${LABEL[k]} ${n[k]}`, onclick: () => { tab = k; paint(); } }); b.setAttribute('aria-pressed', String(k === tab)); return b; }));

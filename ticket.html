@@ -39,7 +39,7 @@ function copyRow(label, value, raw) {
   return el('div', { className: 'copy' }, el('div', {}, el('span', { textContent: label }), el('strong', { textContent: value })), raw === false ? null : b);
 }
 function pending(t) {
-  const free = !t.price, bank = !!(t.bank && t.account && t.holder), box = el('section', { className: 'panel pay' });
+  const free = !t.price, bank = !!(t.bank && t.account), box = el('section', { className: 'panel pay' });
   box.append(steps(1), el('h1', { textContent: free ? 'Бүртгэлийг шалгаж байна' : !bank ? 'Таны бүртгэл хүлээн авлаа' : t.claimed ? 'Төлбөрийг шалгаж байна' : 'Төлбөрөө шилжүүлээрэй' }), el('p', { className: 'when', textContent: `${t.name}, ${num(t.no)}` }));
   if (!free && !bank) box.append(copyRow('Төлөх дүн', won(t.price), false), el('p', { className: 'checking', textContent: 'Төлбөр төлөх данс удахгүй энэ хуудсан дээр гарна. Линкээ хадгалаад дараа дахин ороорой.' }));
   if (!free && bank) {
@@ -49,7 +49,7 @@ function pending(t) {
       try { show(await api('claim', { token })); } catch { say.disabled = false; err.textContent = NET; }
     };
     const err = el('p', { className: 'err' }); err.setAttribute('role', 'alert');
-    box.append(copyRow('Төлөх дүн', won(t.price), String(t.price)), copyRow(t.bank, t.account), copyRow('Хүлээн авагч', t.holder, false),
+    box.append(copyRow('Төлөх дүн', won(t.price), String(t.price)), copyRow(t.bank, t.account), t.holder ? copyRow('Хүлээн авагч', t.holder, false) : '',
       el('p', { className: 'sender' }, 'Гүйлгээг ', el('b', { textContent: t.payer }), ' нэрээр шилжүүлээрэй. Өөр нэрээр орвол таны төлбөрийг таних боломжгүй.'));
     if (t.payLink && !t.claimed) box.append(el('a', { className: 'btn alt', href: t.payLink, target: '_blank', rel: 'noopener', textContent: 'Аппаар төлөх' }));
     if (!t.claimed) box.append(say, err);
