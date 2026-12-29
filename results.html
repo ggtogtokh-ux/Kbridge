@@ -12,71 +12,119 @@
     /* Бүх хэмжээ 16:9 дэлгэцтэй хамт томорч жижгэрнэ: 1rem = 1920 өргөнд 19.2px */
     html { font-size: min(1vw, 1.7778vh); }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --bar: #E5141B; --gold: #F3C46B; --bg: #0B0506; --soft: rgba(255,255,255,.76); --line: rgba(255,255,255,.28); }
+    :root { --gold: #F3C46B; --bg: #0D0709; --soft: rgba(255,255,255,.78); --line: rgba(255,255,255,.2); --rest: #6E6467; --seat: #30262A; --ease: cubic-bezier(.3,.8,.2,1); }
     body { background: #000; color: #fff; font-family: Inter, system-ui, sans-serif; font-size: 1.4rem; height: 100vh; display: grid; place-items: center; overflow: hidden; }
-    .screen { position: relative; width: 100rem; height: 56.25rem; overflow: hidden; padding: 2.4rem 3.2rem 2rem; display: grid; grid-template-rows: auto auto 1fr auto; background: var(--bg); }
-    .screen::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(11,5,6,.80), rgba(11,5,6,.94) 45%), url(newyear-stage.jpg) 50% 12% / cover; }
+    .screen { position: relative; width: 100rem; height: 56.25rem; overflow: hidden; background: var(--bg); display: grid; grid-template-rows: 6.4rem 32rem 1fr; }
+    .screen::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(13,7,9,.72), rgba(13,7,9,.93) 62%), url(newyear-stage.jpg) 50% 12% / cover; }
     .screen > * { position: relative; }
-    header { display: flex; align-items: center; justify-content: space-between; }
-    .brand { display: flex; align-items: center; gap: 1rem; font-size: 1.9rem; font-weight: 900; letter-spacing: -.03em; }
-    .brand img { width: 3.2rem; height: 3.2rem; border-radius: .8rem; }
-    .brand b { color: var(--gold); }
-    .state { font-size: 1.4rem; font-weight: 800; padding: .55rem 1.2rem; border-radius: .7rem; background: var(--bar); }
+
+    header { display: flex; align-items: center; gap: 1.6rem; padding: 0 2.6rem; background: #fff; color: #14090B; }
+    header img { width: 3.6rem; height: 3.6rem; border-radius: .8rem; }
+    h1 { font-size: 3rem; font-weight: 900; letter-spacing: -.035em; white-space: nowrap; }
+    .kicker { font-size: 1.35rem; font-weight: 700; color: #5d4f52; }
+    .right { margin-left: auto; display: flex; align-items: center; gap: 1.6rem; }
+    #clock { font-size: 1.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .state { font-size: 1.4rem; font-weight: 800; padding: .6rem 1.2rem; border-radius: .6rem; background: #D9121A; color: #fff; }
     .state.final { background: var(--gold); color: #2A0A05; }
-    .state.wait { background: #3a2a2c; }
-    .title { display: flex; align-items: flex-end; justify-content: space-between; padding: 1.2rem 0 .8rem; }
-    h1 { font-size: 4.6rem; font-weight: 900; letter-spacing: -.035em; line-height: 1.05; }
-    .total { text-align: right; font-size: 1.4rem; color: var(--soft); line-height: 1.1; }
-    .total strong { display: block; font-size: 3.6rem; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
-    .body { display: grid; grid-template-columns: 1fr auto; gap: 3rem; min-height: 0; }
-    .plot { position: relative; list-style: none; }
-    .plot::after { content: ''; position: absolute; left: 0; right: 0; bottom: 6.6rem; height: 2px; background: var(--line); }
-    .col { position: absolute; top: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; transition: transform .9s cubic-bezier(.3,.8,.2,1), opacity .4s; }
-    .pct { font-size: 2.7rem; font-weight: 900; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; margin: .7rem 0; }
-    .lead { font-size: 1.25rem; font-weight: 800; color: #2A0A05; background: var(--gold); border-radius: .5rem; padding: .3rem .8rem; visibility: hidden; margin-bottom: .6rem; }
-    .first .lead { visibility: visible; }
-    .pic { width: 8.6rem; height: 8.6rem; border-radius: 1.2rem; object-fit: cover; object-position: 50% 20%; background: #3A1418; border: .25rem solid rgba(255,255,255,.3); display: grid; place-items: center; font-size: 3.6rem; font-weight: 900; color: var(--gold); flex: none; }
-    .first .pic { border-color: var(--gold); }
-    .bar { width: 6.4rem; background: var(--bar); border-radius: 4px 4px 0 0; flex: none; transition: height .9s cubic-bezier(.3,.8,.2,1); }
-    .who { height: 6.6rem; flex: none; padding-top: .8rem; text-align: center; width: 100%; }
-    .name { font-size: 1.5rem; font-weight: 800; line-height: 1.2; padding: 0 .4rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-    .num { font-size: 1.3rem; color: var(--soft); font-variant-numeric: tabular-nums; margin-top: .2rem; }
-    .qr { width: 16rem; align-self: center; text-align: center; }
-    .qr img { width: 16rem; height: 16rem; border-radius: 1rem; background: #fff; display: block; }
-    .qr p { font-size: 1.5rem; font-weight: 800; margin-top: 1rem; line-height: 1.3; }
-    .qr small { display: block; font-size: 1.25rem; font-weight: 500; color: var(--soft); }
-    footer { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-top: 1.2rem; }
-    .tabs { display: flex; gap: .8rem; }
-    .tabs button { position: relative; overflow: hidden; font: inherit; font-size: 1.35rem; font-weight: 700; color: var(--soft); background: #1D0E11; border: 1px solid rgba(255,255,255,.16); border-radius: .8rem; padding: .7rem 1.3rem; cursor: pointer; }
-    .tabs button[aria-pressed=true] { color: #fff; border-color: #fff; }
+    .state.wait { background: #5a4c4f; }
+
+    /* Тэргүүлж буй хоёр */
+    .duel { display: grid; grid-template-columns: 1fr 32.4rem 1fr; }
+    .side { position: relative; overflow: hidden; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 28%, transparent) 78%, transparent); }
+    .side.b { background: linear-gradient(270deg, var(--c), color-mix(in srgb, var(--c) 28%, transparent) 78%, transparent); }
+    .side.none { background: none; }
+    .side .in { position: absolute; inset: 0; display: flex; }
+    .side.b .in { flex-direction: row-reverse; text-align: right; }
+    .side .in { animation: enter .7s var(--ease); }
+    @keyframes enter { from { transform: translateX(-3rem); opacity: 0; } }
+    .side.b .in { --d: 3rem; animation-name: enterb; }
+    @keyframes enterb { from { transform: translateX(3rem); opacity: 0; } }
+    .face { width: 15.4rem; height: 100%; flex: none; object-fit: cover; object-position: 50% 18%; background: color-mix(in srgb, var(--c, #7A2A30) 45%, #14090B); display: grid; place-items: center; font-size: 9rem; font-weight: 900; }
+    /* Клубын лого дөрвөлжин тул тайрахгүй */
+    .clubs .side .face { height: 15.4rem; margin: auto 0 auto 1.6rem; border-radius: 1.2rem; object-position: center; }
+    .clubs .side.b .face { margin: auto 1.6rem auto 0; }
+    .info { flex: 1; min-width: 0; padding: 2rem 1.4rem 1.8rem; display: flex; flex-direction: column; justify-content: flex-end; }
+    .flag { white-space: nowrap; align-self: flex-start; font-size: 1.35rem; font-weight: 800; background: #fff; color: #14090B; border-radius: .5rem; padding: .45rem .9rem; margin-bottom: auto; }
+    .side.b .flag { align-self: flex-end; }
+    .flag.win { background: var(--gold); color: #2A0A05; font-size: 2.1rem; font-weight: 900; animation: stamp .6s var(--ease); }
+    @keyframes stamp { from { transform: scale(1.8); opacity: 0; } }
+    .side .name { font-size: 2rem; font-weight: 800; line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+    .side .pct { font-size: 4.8rem; font-weight: 900; letter-spacing: -.055em; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .side .num { font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    /* 100 суудлын хагас дугуй: нэг цэг = нийт саналын 1% */
+    .hall { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 1.6rem; }
+    .hall svg { width: 31.4rem; height: 17.7rem; overflow: visible; }
+    .hall circle { transition: fill .8s; }
+    .sum { margin-top: -6.4rem; text-align: center; height: 6.4rem; }
+    .sum strong { display: block; font-size: 3.8rem; font-weight: 900; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .sum span { font-size: 1.4rem; color: var(--soft); }
+    .gap { font-size: 1.7rem; font-weight: 800; min-height: 2.2rem; text-align: center; margin-top: 1.2rem; }
+    .key { font-size: 1.25rem; color: var(--soft); margin-top: .5rem; min-height: 1.6rem; }
+    .key i { display: inline-block; width: .9rem; height: .9rem; border-radius: 50%; background: var(--rest); margin-right: .5rem; }
+
+    /* 3-6 дугаар байр */
+    .low { display: grid; grid-template-columns: 1fr auto; gap: 2.4rem; padding: 1.4rem 2.6rem 1.4rem; min-height: 0; }
+    .chase { display: grid; grid-template-rows: 1fr auto; gap: 1rem; min-width: 0; }
+    .row { position: relative; list-style: none; }
+    .card { position: absolute; top: 0; bottom: 0; left: 0; padding-right: 1.2rem; transition: transform .9s var(--ease); }
+    .card > div { height: 100%; background: rgba(38,24,28,.94); border-radius: .8rem; overflow: hidden; display: grid; grid-template-rows: auto 1fr .7rem; }
+    .card .top { display: flex; gap: 1rem; padding: .5rem .9rem .8rem; min-height: 0; }
+    .card .face { width: 6.6rem; height: 6.6rem; border-radius: .6rem; font-size: 2.8rem; }
+    .card .txt { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+    .card .name { font-size: 1.25rem; font-weight: 700; padding: .7rem .9rem 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card .rank { font-size: 1.15rem; font-weight: 600; color: var(--soft); }
+    .card .pct { font-size: 2.1rem; font-weight: 900; letter-spacing: -.04em; line-height: 1.25; font-variant-numeric: tabular-nums; }
+    .card .num { font-size: 1.2rem; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .card .track { background: rgba(255,255,255,.1); }
+    .card .fill { display: block; height: 100%; width: 0; background: var(--c); transition: width .9s var(--ease); }
+    .tabs { display: flex; gap: .7rem; }
+    .tabs button { font: inherit; font-size: 1.2rem; font-weight: 700; color: var(--soft); background: #22161A; border: 1px solid var(--line); border-radius: .6rem; padding: .45rem 1rem; cursor: pointer; }
+    .tabs button[aria-pressed=true] { color: #14090B; background: #fff; }
     .tabs button:focus-visible { outline: .2rem solid var(--gold); outline-offset: .2rem; }
-    .others { font-size: 1.3rem; color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }
-    .empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.4rem; font-weight: 700; color: var(--soft); text-align: center; }
+    .qr { display: flex; align-items: center; gap: 1.4rem; font-size: 1.6rem; font-weight: 800; line-height: 1.3; }
+    .qr img { height: 14.6rem; width: 14.6rem; border-radius: .8rem; background: #fff; display: block; }
+    .qr small { display: block; font-size: 1.2rem; font-weight: 500; color: var(--soft); }
+
+    /* Санал ороогүй үед нэр дэвшигчдийн танилцуулга */
+    .lineup { display: none; }
+    .zero { grid-template-rows: 6.4rem 1fr; }
+    .zero .duel, .zero .row { display: none; }
+    .zero .lineup { display: grid; grid-template-rows: auto 1fr; gap: 1.6rem; padding: 2.4rem 2.6rem 0; min-height: 0; }
+    .zero .low { position: absolute; left: 0; right: 0; bottom: 0; align-items: end; }
+    .zero .chase { grid-template-rows: auto; }
+    .lineup h2 { font-size: 3.4rem; font-weight: 900; letter-spacing: -.03em; }
+    .wall { list-style: none; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 1rem .9rem; align-content: start; }
+    .wall li { min-width: 0; }
+    .wall .face { width: 100%; height: var(--h); border-radius: .7rem; font-size: 3.4rem; }
+    .wall p { font-size: 1.15rem; font-weight: 700; margin-top: .4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     [hidden] { display: none !important; }
-    @media (prefers-reduced-motion: reduce) { .col, .bar { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
-<main class="screen">
+<main class="screen" id="screen">
   <header>
-    <div class="brand"><img src="appicon.jpg" alt="" /><span>K-Bridge <b>2027</b></span></div>
-    <div class="state wait" id="state" role="status">Холбогдож байна</div>
-  </header>
-  <div class="title">
+    <img src="appicon.jpg" alt="" />
     <h1 id="title"></h1>
-    <div class="total"><strong id="total">0</strong>нийт санал</div>
-  </div>
-  <div class="body">
-    <div style="position:relative">
-      <ol class="plot" id="plot" style="height:100%"></ol>
-      <p class="empty" id="empty" hidden></p>
+    <span class="kicker">K-Bridge 2027 сонгууль</span>
+    <div class="right"><span id="clock"></span><span class="state wait" id="state" role="status">Холбогдож байна</span></div>
+  </header>
+  <section class="duel">
+    <div class="side a none" id="a"></div>
+    <div class="hall">
+      <svg viewBox="0 0 330 186" id="seats" role="img" aria-label="Саналын хуваарилалт, нэг цэг нь нийт саналын нэг хувь"></svg>
+      <div class="sum"><strong id="total">0</strong><span>нийт санал</span></div>
+      <p class="gap" id="gap"></p>
+      <p class="key" id="key"></p>
     </div>
-    <aside class="qr" id="qr" hidden><img src="vote-qr.svg" alt="Санал өгөх хуудасны QR код" /><p>Саналаа өгөөрэй<small>k-bridge.app/vote.html</small></p></aside>
-  </div>
-  <footer>
-    <div class="tabs" id="tabs"></div>
-    <p class="others" id="others"></p>
-  </footer>
+    <div class="side b none" id="b"></div>
+  </section>
+  <section class="lineup"><h2 id="wait"></h2><ul class="wall" id="wall"></ul></section>
+  <section class="low">
+    <div class="chase"><ol class="row" id="row" start="3"></ol><div class="tabs" id="tabs"></div></div>
+    <aside class="qr" id="qr" hidden><p>Саналаа<br />өгөөрэй<small>k-bridge.app/<br />vote.html</small></p><img src="vote-qr.svg" alt="Санал өгөх хуудасны QR код" /></aside>
+  </section>
 </main>
 <script>
 (() => {
@@ -84,14 +132,17 @@
   const API = LOCAL ? '/nyvote' : 'https://asia-northeast3-k-bridge-684ca.cloudfunctions.net/nyvote';
   const CATS = { leader: 'Шилдэг Leader', club: 'Шилдэг Club', member: 'Шилдэг Member' };
   const KEYS = Object.keys(CATS);
-  const TOP = 5, ROTATE = 15000, POLL = 4000, BAR_MAX = 14; // BAR_MAX: хамгийн өндөр баганын өндөр (rem)
+  const COLORS = ['#E5262C', '#2F7BFF', '#C98A12', '#17976A', '#E0669B', '#9B6BFF'];
+  const LOW = 4, ROTATE = 15000, POLL = 4000;
   const $ = (id) => document.getElementById(id);
   let cat = 'leader', auto = true, data = null, lastOk = null, down = false, timer;
-  const cols = new Map();
+  const cards = new Map();
+  const colors = { leader: new Map(), club: new Map(), member: new Map() };
 
   function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   const share = (v, total) => (total ? (v / total) * 100 : 0);
   const pct = (x) => `${x.toFixed(1)}%`;
+  const votes = (v) => `${Math.round(v).toLocaleString('en-US')} санал`;
 
   // Тоог аажмаар өсгөж харуулна
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -108,28 +159,93 @@
     node._f = requestAnimationFrame(step);
   }
 
-  function makeCol(c) {
-    const root = el('li', 'col');
-    const letter = () => el('span', 'pic', [...c.name][0].toUpperCase());
-    let pic = letter();
-    if (c.image) {
-      const img = el('img', 'pic'); img.alt = ''; img.referrerPolicy = 'no-referrer';
-      img.onerror = () => img.replaceWith(letter()); img.src = c.image; pic = img;
-    }
-    const col = { root, lead: el('span', 'lead'), pct: el('span', 'pct', '0.0%'), bar: el('span', 'bar'), num: el('div', 'num', '0 санал') };
-    col.bar.style.height = '0rem';
-    const who = el('div', 'who'); who.append(el('div', 'name', c.name), col.num);
-    root.append(col.lead, pic, col.pct, col.bar, who);
-    return col;
+  function face(c) {
+    const letter = () => el('span', 'face', [...c.name][0].toUpperCase());
+    if (!c.image) return letter();
+    const img = el('img', 'face'); img.alt = ''; img.referrerPolicy = 'no-referrer';
+    img.onerror = () => img.replaceWith(letter());
+    // Google профайл зураг анхнаасаа 96px ирдэг тул томыг нь авна
+    img.src = /googleusercontent/.test(c.image) ? c.image.replace(/=s\d+(-c)?$/, '=s600-c') : c.image;
+    return img;
   }
 
-  function ranked() {
-    const res = data.results[cat].map((r) => ({ ...r }));
-    // Санал аваагүй leader, клубыг мөн 0-ээр харуулна
+  // Хагас дугуйн суудлууд, зүүнээс баруун тийш эрэмбэлсэн
+  const seats = (() => {
+    const radii = [74, 93, 112, 131, 150], sum = radii.reduce((a, b) => a + b), pts = [];
+    let left = 100;
+    radii.forEach((r, i) => {
+      const n = i === radii.length - 1 ? left : Math.round((100 * r) / sum); left -= n;
+      for (let k = 0; k < n; k++) { const a = Math.PI * (1 - k / (n - 1)); pts.push({ a, r, x: 165 + r * Math.cos(a), y: 172 - r * Math.sin(a) }); }
+    });
+    pts.sort((p, q) => q.a - p.a || p.r - q.r);
+    return pts.map((p) => {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', 7.1); c.style.fill = 'var(--seat)';
+      $('seats').append(c); return c;
+    });
+  })();
+
+  // Хувийг 100 суудалд бутархайгаар нь хуваарилна (хамгийн том үлдэгдлийн арга)
+  function allot(parts, total) {
+    const raw = parts.map((p) => (p.votes * 100) / total), n = raw.map(Math.floor);
+    let left = 100 - n.reduce((a, b) => a + b, 0);
+    raw.map((v, i) => [v - n[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { n[i]++; left--; } });
+    return parts.flatMap((p, i) => Array(n[i]).fill(p.color));
+  }
+
+  // Нэр дэвшигч байр солигдсон ч өнгөө хадгална
+  function paintColors(top) {
+    const map = colors[cat], ids = new Set(top.map((c) => c.id));
+    [...map.keys()].forEach((id) => { if (!ids.has(id)) map.delete(id); });
+    top.forEach((c) => {
+      if (!map.has(c.id)) { const used = new Set(map.values()); map.set(c.id, COLORS.find((x) => !used.has(x))); }
+      c.color = map.get(c.id);
+    });
+  }
+
+  function side(node, c, total, flag) {
+    if (!c) { node.replaceChildren(); node._id = null; node.classList.add('none'); return; }
+    if (node._id !== c.id) {
+      const box = el('div', 'in'), info = el('div', 'info');
+      node._f = el('span', 'flag'); node._p = el('div', 'pct', '0.0%'); node._n = el('div', 'num');
+      info.append(node._f, el('div', 'name', c.name), node._p, node._n);
+      box.append(face(c), info); node.replaceChildren(box); node._id = c.id;
+    }
+    node.classList.remove('none');
+    node.style.setProperty('--c', c.color);
+    node._f.textContent = flag; node._f.className = `flag${flag === 'Ялагч' ? ' win' : ''}`;
+    tween(node._p, share(c.votes, total), pct); tween(node._n, c.votes, votes);
+  }
+
+  function chasers(list, total, lead, flagOf) {
+    const ids = new Set(list.map((c) => c.id)), w = $('row').clientWidth / LOW;
+    cards.forEach((c, id) => { if (!ids.has(id)) { c.root.remove(); cards.delete(id); } });
+    list.forEach((c, i) => {
+      let k = cards.get(c.id);
+      const at = `translateX(${i * w}px)`;
+      if (!k) {
+        k = { root: el('li', 'card'), rank: el('div', 'rank'), pct: el('div', 'pct', '0.0%'), num: el('div', 'num'), fill: el('span', 'fill') };
+        const box = el('div'), top = el('div', 'top'), txt = el('div', 'txt'), track = el('div', 'track');
+        txt.append(k.rank, k.pct, k.num); top.append(face(c), txt); track.append(k.fill);
+        box.append(el('div', 'name', c.name), top, track); k.root.append(box); k.root.style.transform = at; $('row').append(k.root); k.root.getBoundingClientRect();
+        cards.set(c.id, k);
+      }
+      k.root.style.width = `${w}px`; k.root.style.transform = at; k.root.style.setProperty('--c', c.color);
+      k.rank.textContent = flagOf(c) === 'Ялагч' ? 'Ялагч' : `${i + 3}-р байр`;
+      k.fill.style.width = `${(c.votes / lead) * 100}%`;
+      tween(k.pct, share(c.votes, total), pct); tween(k.num, c.votes, votes);
+    });
+  }
+
+  function lineup() {
     const all = cat === 'leader' ? data.leaders : cat === 'club' ? data.clubs : [];
-    const seen = new Set(res.map((r) => r.id));
-    all.forEach((c) => { if (!seen.has(c.id)) res.push({ id: c.id, name: c.name, image: c.image, votes: 0 }); });
-    return res;
+    $('wait').textContent = { soon: 'Санал хураалт удахгүй эхэлнэ', open: 'Анхны саналыг хүлээж байна', closed: 'Санал ороогүй' }[data.status];
+    const sig = cat + all.map((c) => c.id).join();
+    if ($('wall')._s === sig) return;
+    $('wall')._s = sig;
+    const n = Math.max(6, Math.ceil(all.length / 2));
+    $('wall').style.setProperty('--n', n); $('wall').style.setProperty('--h', cat === 'club' ? '9.4rem' : '9.8rem');
+    $('wall').replaceChildren(...all.map((c) => { const li = el('li'); li.append(face(c), el('p', '', c.name)); return li; }));
   }
 
   function paint() {
@@ -145,40 +261,38 @@
     }
     if (!data) return;
     $('qr').hidden = data.status !== 'open';
-    const total = data.totals[cat], all = ranked(), top = all.slice(0, TOP);
-    tween($('total'), total, (v) => Math.round(v).toLocaleString('en-US'));
-    $('empty').hidden = top.length > 0;
-    $('empty').textContent = data.status === 'soon' ? 'Санал хураалт удахгүй эхэлнэ' : 'Одоогоор санал ороогүй байна';
+    const total = data.totals[cat], zero = !total;
+    $('screen').classList.toggle('zero', zero);
+    $('screen').classList.toggle('clubs', cat === 'club');
+    if (zero) { lineup(); return; }
 
-    const max = top.length ? share(top[0].votes, total) : 0;
-    const width = $('plot').clientWidth / Math.max(top.length, 1);
-    const ids = new Set(top.map((c) => c.id));
-    cols.forEach((c, id) => { if (!ids.has(id)) { c.root.remove(); cols.delete(id); } });
-    top.forEach((c, i) => {
-      let col = cols.get(c.id);
-      if (!col) { col = makeCol(c); cols.set(c.id, col); $('plot').append(col.root); col.root.style.transform = `translateX(${i * width}px)`; col.root.getBoundingClientRect(); }
-      const p = share(c.votes, total), first = c.votes > 0 && c.votes === top[0].votes;
-      col.root.style.width = `${width}px`;
-      col.root.style.transform = `translateX(${i * width}px)`;
-      col.root.classList.toggle('first', first);
-      col.lead.textContent = data.status === 'closed' ? 'Ялагч' : 'Тэргүүлж байна';
-      col.bar.style.height = `${max ? (p / max) * BAR_MAX : 0}rem`;
-      tween(col.pct, p, pct);
-      tween(col.num, c.votes, (v) => `${Math.round(v).toLocaleString('en-US')} санал`);
-    });
-    const rest = total - top.reduce((s, c) => s + c.votes, 0);
-    $('others').textContent = rest > 0 ? `Бусад нэр дэвшигч: ${rest.toLocaleString('en-US')} санал, ${pct(share(rest, total))}` : '';
+    const res = data.results[cat].map((r) => ({ ...r })), top = res.slice(0, 2 + LOW);
+    paintColors(top);
+    const [a, b] = top, tie = b && a.votes === b.votes, shown = top.reduce((s, c) => s + c.votes, 0), rest = total - shown;
+    const flagOf = (c) => {
+      const first = c.votes === a.votes;
+      if (data.status === 'closed') return first ? 'Ялагч' : '2-р байр';
+      return first ? (tie ? 'Тэнцэж байна' : 'Тэргүүлж байна') : '2-р байр';
+    };
+    side($('a'), a, total, flagOf(a)); side($('b'), b, total, b && flagOf(b));
+    chasers(top.slice(2), total, a.votes, flagOf);
+    tween($('total'), total, (v) => Math.round(v).toLocaleString('en-US'));
+    // 1-р байр зүүн, 2-р байр баруун захад, бусад нь дундуур
+    const order = allot([a, ...top.slice(2), { votes: rest, color: 'var(--rest)' }, ...(b ? [b] : [])], total);
+    seats.forEach((s, i) => { s.style.fill = order[i]; });
+    $('gap').textContent = !b ? '' : tie ? 'Тэнцүү байна' : `Зөрүү: ${(a.votes - b.votes).toLocaleString('en-US')} санал`;
+    $('key').replaceChildren(...(rest > 0 ? [el('i'), `Бусад: ${pct(share(rest, total))}`] : []));
   }
 
   function show(k) {
-    if (k !== cat) { cat = k; cols.forEach((c) => c.root.remove()); cols.clear(); $('total')._v = 0; }
+    if (k !== cat) { cat = k; cards.forEach((c) => c.root.remove()); cards.clear(); $('a')._id = $('b')._id = null; $('total')._v = 0; }
     paint(); arm();
   }
   function arm() { clearTimeout(timer); if (auto) timer = setTimeout(() => show(KEYS[(KEYS.indexOf(cat) + 1) % 3]), ROTATE); }
   function setAuto(v) { auto = v; paint(); arm(); }
 
   KEYS.forEach((k) => { const b = el('button', '', CATS[k]); b.onclick = () => { auto = false; show(k); }; $('tabs').append(b); });
-  const a = el('button', '', 'Автомат'); a.onclick = () => setAuto(!auto); $('tabs').append(a);
+  const autoButton = el('button', '', 'Автомат'); autoButton.onclick = () => setAuto(!auto); $('tabs').append(autoButton);
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (['1', '2', '3'].includes(e.key)) { auto = false; show(KEYS[e.key - 1]); }
@@ -196,6 +310,8 @@
     paint();
     setTimeout(poll, POLL);
   }
+  const tick = () => { $('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
+  tick(); setInterval(tick, 5000);
   // Төсөөлөгч дээр дэлгэц унтрахаас сэргийлнэ
   const awake = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}); };
   document.addEventListener('visibilitychange', awake); awake();
