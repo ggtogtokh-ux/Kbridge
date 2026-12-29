@@ -14,7 +14,7 @@
       go: (n) => `${n}: саналаа өгөх`, sending: 'Илгээж байна', done: (n) => `Таны санал: ${n}`, next: (n) => `Дараагийнх: ${n}`, all: 'Та гурван ангилалд бүгдэд нь саналаа өглөө. Баярлалаа.', voted: 'Та энэ ангилалд саналаа өгсөн байна.',
       top: 'Одоогийн дүн', empty: 'Одоогоор санал ороогүй байна.', soon: 'Санал хураалт удахгүй нээгдэнэ.',
       closed: 'Санал хураалт дууслаа', noList: 'Нэр дэвшигч бүртгэгдээгүй байна.', loading: 'Ачаалж байна',
-      vote: 'Санал өгөх', chart: 'Санал хураалтын дүн', total: 'нийт санал', gap: (n) => `Зөрүү: ${n} санал`, tie: 'Тэнцүү байна', rest: 'Бусад', win: 'Ялагч', lead: 'Тэргүүлж байна', place: (n) => `${n}-р байр`, dot: 'Нэг цэг нь нийт саналын 1%', big: 'Том дэлгэцээр харах',
+      left: 'Үлдсэн хугацаа', vote: 'Санал өгөх', chart: 'Санал хураалтын дүн', total: 'нийт санал', gap: (n) => `Зөрүү: ${n} санал`, tie: 'Тэнцүү байна', rest: 'Бусад', win: 'Ялагч', lead: 'Тэргүүлж байна', place: (n) => `${n}-р байр`, dot: 'Нэг цэг нь нийт саналын 1%', big: 'Том дэлгэцээр харах',
       foot: 'Нэг төхөөрөмжөөс ангилал бүрт нэг санал авна.',
       e_net: 'Холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоорой.', retry: 'Дахин оролдох',
       e_limit: 'Энэ сүлжээнээс хэт олон санал ирсэн байна. Гар утасныхаа датагаар оролдоорой.',
@@ -30,7 +30,7 @@
       go: (n) => `${n}에게 투표하기`, sending: '전송 중', done: (n) => `내 투표: ${n}`, next: (n) => `다음: ${n}`, all: '세 부문 모두 투표하셨습니다. 감사합니다.', voted: '이 부문에 이미 투표하셨습니다.',
       top: '현재 순위', empty: '아직 투표가 없습니다.', soon: '투표가 곧 시작됩니다.',
       closed: '투표가 종료되었습니다', noList: '등록된 후보가 없습니다.', loading: '불러오는 중',
-      vote: '투표하기', chart: '개표 현황', total: '총 투표수', gap: (n) => `${n}표 차`, tie: '동률', rest: '기타', win: '당선', lead: '1위', place: (n) => `${n}위`, dot: '점 하나는 전체 투표의 1%입니다', big: '큰 화면으로 보기',
+      left: '남은 시간', vote: '투표하기', chart: '개표 현황', total: '총 투표수', gap: (n) => `${n}표 차`, tie: '동률', rest: '기타', win: '당선', lead: '1위', place: (n) => `${n}위`, dot: '점 하나는 전체 투표의 1%입니다', big: '큰 화면으로 보기',
       foot: '기기 한 대당 부문별로 한 표만 가능합니다.',
       e_net: '연결하지 못했습니다. 인터넷을 확인하고 다시 시도해 주세요.', retry: '다시 시도',
       e_limit: '이 네트워크에서 투표가 너무 많습니다. 모바일 데이터로 시도해 주세요.',
@@ -46,7 +46,7 @@
       go: (n) => `Vote for ${n}`, sending: 'Sending', done: (n) => `Your vote: ${n}`, next: (n) => `Next: ${n}`, all: 'You have voted in all three categories. Thank you.', voted: 'You have already voted in this category.',
       top: 'Current standings', empty: 'No votes yet.', soon: 'Voting opens soon.',
       closed: 'Voting has ended', noList: 'No nominees yet.', loading: 'Loading',
-      vote: 'Vote', chart: 'Live results', total: 'total votes', gap: (n) => `Lead: ${n} ${n === 1 ? 'vote' : 'votes'}`, tie: 'Tied', rest: 'Others', win: 'Winner', lead: 'Leading', place: (n) => `#${n}`, dot: 'Each dot is 1% of all votes', big: 'Open the big screen',
+      left: 'Time left', vote: 'Vote', chart: 'Live results', total: 'total votes', gap: (n) => `Lead: ${n} ${n === 1 ? 'vote' : 'votes'}`, tie: 'Tied', rest: 'Others', win: 'Winner', lead: 'Leading', place: (n) => `#${n}`, dot: 'Each dot is 1% of all votes', big: 'Open the big screen',
       foot: 'One vote per category from each device.',
       e_net: 'Couldn\'t connect. Check your internet and try again.', retry: 'Try again',
       e_limit: 'Too many votes from this network. Try using mobile data.',
@@ -65,11 +65,11 @@
     device = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
     store.set('ny27_device', device);
   }
-  // r2: туршилтын саналыг устгасны дараа хөтчид үлдсэн хуучин тэмдэглэгээг тооцохгүй
+  // r3: туршилтын саналыг устгасны дараа хөтчид үлдсэн хуучин тэмдэглэгээг тооцохгүй
   let mine = {};
-  try { mine = JSON.parse(store.get('ny27_votes_r2')) || {}; } catch { /* эвдэрсэн утга */ }
+  try { mine = JSON.parse(store.get('ny27_votes_r3')) || {}; } catch { /* эвдэрсэн утга */ }
 
-  let view = location.hash === '#results' ? 'chart' : 'vote', cat = 'leader', data = null, failed = false, chosen = null, error = '', busy = false, query = '', found = null;
+  let view = location.hash === '#results' ? 'chart' : 'vote', cat = 'leader', data = null, failed = false, chosen = null, error = '', busy = false, skew = 0, ended = 0, query = '', found = null;
   const t = () => S[document.documentElement.lang] || S.mn;
 
   // Нэрсийг хэрэглэгчид өөрсдөө бичдэг тул зөвхөн textContent-оор оруулна
@@ -237,7 +237,7 @@
       else error = { closed: t().e_closed, network_limit: t().e_limit, not_found: t().e_gone }[e.code] || t().e_net;
     }
     busy = false;
-    if (mine[k]) { store.set('ny27_votes_r2', JSON.stringify(mine)); chosen = null; found = null; search.value = ''; }
+    if (mine[k]) { store.set('ny27_votes_r3', JSON.stringify(mine)); chosen = null; found = null; search.value = ''; }
     await refresh();
     if (mine[k]) tabs.scrollIntoView({ block: 'start' });
   }
@@ -297,9 +297,20 @@
     else if (focusId) panel.querySelector(`[data-id="${focusId}"]`)?.focus({ preventScroll: true });
   }
 
+  const clock = el('strong'), clockLabel = el('span'), timerBox = el('div', { className: 'ny-timer', role: 'timer', hidden: true }, clockLabel, clock);
+  function tick() {
+    const left = data?.status === 'open' && data.endsAt ? Math.max(0, Math.ceil((data.endsAt - skew - Date.now()) / 1000)) : null;
+    timerBox.hidden = left == null;
+    if (left == null) return;
+    const text = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+    if (clock.textContent !== text) clock.textContent = text;
+    clockLabel.textContent = t().left;
+    timerBox.classList.toggle('last', left <= 60);
+    if (left === 0 && ended !== data.endsAt) { ended = data.endsAt; setTimeout(refresh, 400); }
+  }
   async function refresh() {
-    try { data = await api({ action: 'state' }); failed = false; } catch { failed = true; }
-    paint();
+    try { data = await api({ action: 'state' }); skew = data.now ? data.now - Date.now() : 0; failed = false; } catch { failed = true; }
+    paint(); tick();
   }
 
   const snow = el('div', { className: 'ny-snow', 'aria-hidden': 'true' }, ...Array.from({ length: 22 }, (_, i) =>
@@ -307,12 +318,12 @@
   root.append(
     el('div', { className: 'ny-stage' }, el('img', { src: 'newyear-stage.jpg', alt: '' })), snow,
     el('div', { className: 'ny-in' },
-      el('div', { className: 'ny-head' }, el('div', { className: 'ny-year' }, '2026-2027'), title, sub), modes, tabs, panel, foot));
+      el('div', { className: 'ny-head' }, el('div', { className: 'ny-year' }, '2026-2027'), title, sub), timerBox, modes, tabs, panel, foot));
 
   document.querySelectorAll('.langs button').forEach((b) => {
     b.onclick = () => { document.documentElement.lang = b.dataset.lang; paint(); };
   });
-  paint(); refresh();
+  paint(); refresh(); setInterval(tick, 200);
   // Хуудас харагдаж байх үед л дүнг шинэчилнэ. Сонголт хийж байх үед дэлгэцийг хөдөлгөхгүй
   setInterval(() => { if (!document.hidden && !busy && !chosen && document.activeElement !== search) refresh(); }, 15000);
   setInterval(() => { if (!document.hidden && view === 'chart') refresh(); }, 5000);

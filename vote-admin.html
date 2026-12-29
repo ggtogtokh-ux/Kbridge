@@ -21,6 +21,8 @@
     :focus-visible { outline: 3px solid #F3C46B; outline-offset: 2px; }
     li { padding: 5px 0; overflow-wrap: anywhere; }
     #msg { color: #FFB4A8; margin-top: 12px; min-height: 1.5em; }
+    #left { font-size: 52px; font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; color: #F3C46B; }
+    .timed { margin: 20px 0; padding: 16px; border: 1px solid #6b4a4e; border-radius: 14px; }
     [hidden] { display: none; }
   </style>
 </head>
@@ -34,6 +36,12 @@
   </form>
   <section id="panel" hidden>
     <p id="status"></p>
+    <p id="left" role="timer" hidden></p>
+    <form id="timed" class="timed">
+      <label for="minutes">Хугацаа, минутаар</label>
+      <input id="minutes" type="number" inputmode="numeric" min="1" max="180" step="1" value="10" required />
+      <button class="open" id="start"></button>
+    </form>
     <button id="toggle"></button>
     <button id="reload" style="background:#2b1518">Дүн шинэчлэх</button>
     <div id="results"></div>
@@ -45,19 +53,28 @@
   const API = ['localhost', '127.0.0.1'].includes(location.hostname) ? '/nyvote' : 'https://asia-northeast3-k-bridge-684ca.cloudfunctions.net/nyvote';
   const NAMES = { leader: 'Шилдэг Leader', club: 'Шилдэг Club', member: 'Шилдэг Member' };
   const LABEL = { soon: 'Эхлээгүй', open: 'Нээлттэй', closed: 'Хаагдсан, ялагч сайт дээр харагдаж байна' };
-  let current;
-  async function call(status) {
+  let current, endsAt = null, skew = 0;
+  function tick() {
+    const left = current === 'open' && endsAt ? Math.max(0, Math.ceil((endsAt - skew - Date.now()) / 1000)) : null;
+    $('left').hidden = left == null;
+    if (left == null) return;
+    $('left').textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+    if (left === 0) { endsAt = null; setTimeout(call, 400); }
+  }
+  setInterval(tick, 200);
+  async function call(status, minutes) {
     $('msg').textContent = '';
     document.querySelectorAll('button').forEach((b) => { b.disabled = true; });
     try {
       const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'admin', key: $('key').value, status }) });
+        body: JSON.stringify({ action: 'admin', key: $('key').value, status, minutes }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
-      current = j.status;
+      current = j.status; endsAt = j.endsAt; skew = j.now - Date.now(); tick();
+      $('start').textContent = j.status === 'open' && j.endsAt ? 'Хугацааг шинээр эхлүүлэх' : 'Countdown эхлүүлэх';
       $('login').hidden = true; $('panel').hidden = false;
       $('status').textContent = 'Төлөв: ' + LABEL[j.status];
-      $('toggle').textContent = j.status === 'open' ? 'Хааж, ялагчийг зарлах' : j.status === 'closed' ? 'Дахин нээх' : 'Санал хураалт нээх';
+      $('toggle').textContent = j.status === 'open' ? 'Хааж, ялагчийг зарлах' : j.status === 'closed' ? 'Хугацаагүй дахин нээх' : 'Хугацаагүй нээх';
       $('toggle').className = j.status === 'open' ? '' : 'open';
       $('results').replaceChildren(...Object.keys(NAMES).flatMap((k) => {
         const h = document.createElement('h2'), ol = document.createElement('ol');
@@ -71,6 +88,11 @@
     document.querySelectorAll('button').forEach((b) => { b.disabled = false; });
   }
   $('login').onsubmit = (e) => { e.preventDefault(); call(); };
+  $('timed').onsubmit = (e) => {
+    e.preventDefault();
+    const m = Number($('minutes').value);
+    if (confirm(`${m} минутын countdown одоо эхэлнэ. Дуусмагц санал хураалт өөрөө хаагдаж, ялагч сайт дээр гарна. Эхлүүлэх үү?`)) call('open', m);
+  };
   $('reload').onclick = () => call();
   $('toggle').onclick = () => {
     if (current === 'open' && !confirm('Санал хураалтыг хааж, ялагчийг сайт дээр харуулах уу?')) return;

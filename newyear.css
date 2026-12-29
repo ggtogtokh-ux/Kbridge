@@ -10,7 +10,7 @@ body { font-family: Inter, -apple-system, system-ui, sans-serif; background: #0B
 .langs button[aria-pressed=true] { background: #E5141B; color: #fff; }
 .ny {
   --ny-red: #E5141B; --ny-deep: #2A0507; --ny-gold: #F3C46B; --ny-ink: #0B0506;
-  position: relative; overflow: hidden; background: var(--ny-ink);
+  position: relative; overflow: clip; background: var(--ny-ink);
   min-height: 100svh; padding-bottom: 48px;
 }
 .ny::before { /* улаан хөшиг */
@@ -41,6 +41,12 @@ body { font-family: Inter, -apple-system, system-ui, sans-serif; background: #0B
 .ny-modes button { font: inherit; font-size: 15px; font-weight: 700; line-height: 1.25; color: rgba(255,255,255,.78); background: none; border: 0; border-radius: 12px; min-height: 48px; padding: 6px 10px; cursor: pointer; }
 .ny-modes button:hover { color: #fff; }
 .ny-modes button[aria-pressed=true] { background: #fff; color: #14090B; }
+
+/* Countdown дэлгэц гүйлгэхэд дээр нь үлдэнэ */
+.ny-timer { position: sticky; top: 10px; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 14px; width: fit-content; margin: 0 auto 16px; padding: 8px 20px; border-radius: 14px; background: #fff; color: #14090B; }
+.ny-timer span { font-size: 14px; font-weight: 700; }
+.ny-timer strong { font-size: 30px; font-weight: 900; line-height: 1.15; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.ny-timer.last { background: #E5141B; color: #fff; }
 
 /* Сонгуулийн график */
 .ny-hall { position: relative; max-width: 460px; margin: 0 auto; }

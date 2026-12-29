@@ -24,6 +24,12 @@
     .kicker { font-size: 1.35rem; font-weight: 700; color: #5d4f52; }
     .right { margin-left: auto; display: flex; align-items: center; gap: 1.6rem; }
     #clock { font-size: 1.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    #clock.timer { display: flex; align-items: center; gap: 1.2rem; font-size: 3.8rem; font-weight: 900; letter-spacing: -.03em; line-height: 1; }
+    #clock.timer::before { content: 'Үлдсэн хугацаа'; font-size: 1.35rem; font-weight: 700; letter-spacing: 0; color: #5d4f52; }
+    #clock.last { color: #D9121A; }
+    /* Сүүлийн 10 секунд */
+    .screen > .final10 { position: absolute; z-index: 5; inset: 6.4rem 0 0; display: grid; place-items: center; background: rgba(13,7,9,.8); font-size: 34rem; font-weight: 900; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+    .final10 span { animation: stamp .45s var(--ease); }
     .state { font-size: 1.4rem; font-weight: 800; padding: .6rem 1.2rem; border-radius: .6rem; background: #D9121A; color: #fff; }
     .state.final { background: var(--gold); color: #2A0A05; }
     .state.wait { background: #5a4c4f; }
@@ -110,6 +116,7 @@
     <span class="kicker">K-Bridge 2026-2027 сонгууль</span>
     <div class="right"><span id="clock"></span><span class="state wait" id="state" role="status">Холбогдож байна</span></div>
   </header>
+  <div class="final10" id="final10" aria-hidden="true" hidden></div>
   <section class="duel">
     <div class="side a none" id="a"></div>
     <div class="hall">
@@ -135,7 +142,7 @@
   const COLORS = ['#E5262C', '#2F7BFF', '#C98A12', '#17976A', '#E0669B', '#9B6BFF'];
   const LOW = 4, ROTATE = 15000, POLL = 4000;
   const $ = (id) => document.getElementById(id);
-  let cat = 'leader', auto = true, data = null, lastOk = null, down = false, timer;
+  let cat = 'leader', auto = true, data = null, lastOk = null, down = false, timer, skew = 0, ended = 0;
   const cards = new Map();
   const colors = { leader: new Map(), club: new Map(), member: new Map() };
 
@@ -305,13 +312,24 @@
     try {
       const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"action":"state"}', signal: AbortSignal.timeout(8000) });
       if (!r.ok) throw new Error(r.status);
-      data = await r.json(); lastOk = new Date(); down = false;
+      data = await r.json(); skew = data.now ? data.now - Date.now() : 0; lastOk = new Date(); down = false;
     } catch { down = true; }
-    paint();
-    setTimeout(poll, POLL);
+    paint(); tick();
+    clearTimeout(poll.t); poll.t = setTimeout(poll, POLL);
   }
-  const tick = () => { $('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
-  tick(); setInterval(tick, 5000);
+  // Countdown серверийн цагаар явна. Хугацаагүй үед ердийн цаг харуулна
+  function tick() {
+    const c = $('clock'), big = $('final10');
+    const left = data?.status === 'open' && data.endsAt ? Math.max(0, Math.ceil((data.endsAt - skew - Date.now()) / 1000)) : null;
+    const text = left == null ? new Date().toLocaleTimeString('en-GB') : `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+    if (c.textContent !== text) c.textContent = text;
+    c.className = left == null ? '' : `timer${left <= 60 ? ' last' : ''}`;
+    big.hidden = !(left > 0 && left <= 10);
+    if (!big.hidden && big.textContent !== String(left)) big.replaceChildren(el('span', '', left));
+    // Дуусмагц эцсийн дүнг хүлээлгүй авна
+    if (left === 0 && ended !== data.endsAt) { ended = data.endsAt; clearTimeout(poll.t); poll.t = setTimeout(poll, 400); }
+  }
+  tick(); setInterval(tick, 200);
   // Төсөөлөгч дээр дэлгэц унтрахаас сэргийлнэ
   const awake = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}); };
   document.addEventListener('visibilitychange', awake); awake();
