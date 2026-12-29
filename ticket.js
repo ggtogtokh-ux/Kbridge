@@ -62,6 +62,7 @@ if (window.TICKET_KO) {
   document.documentElement.lang = LANG; document.title = T(document.title);
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) { const n = walk.currentNode, x = n.data.trim(); if (x && n.parentNode.tagName !== 'SCRIPT') { const y = T(x); if (y !== x) n.data = n.data.replace(x, () => y); } }
+  for (const a of ['placeholder', 'aria-label']) document.querySelectorAll(`[${a}]`).forEach((n) => n.setAttribute(a, T(n.getAttribute(a))));
   document.querySelector('[data-langs]').append(...[['mn', 'Монгол'], ['ko', '한국어']].map(([k, name]) => {
     const b = el('button', { type: 'button', textContent: name, lang: k }); b.setAttribute('aria-pressed', String(k === LANG));
     b.onclick = () => { if (k === LANG) return; try { localStorage.setItem('ny27_lang', k); } catch { /* хувийн горим */ } const u = new URL(location.href); u.searchParams.set('lang', k); history.replaceState(null, '', u); location.reload(); };

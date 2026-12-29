@@ -1064,6 +1064,8 @@ function L(lang) {
     const k = el.getAttribute('data-i18n');
     if (T[lang][k] !== undefined) el.innerHTML = T[lang][k];
   });
+  // Бүртгэлийн хуудас монгол, солонгос хэлтэй
+  document.querySelector('.ny-reg').href = `register.html?lang=${lang === 'ko' ? 'ko' : 'mn'}`;
 }
 
 // Scroll reveal
