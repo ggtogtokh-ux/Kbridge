@@ -14,6 +14,7 @@
       go: (n) => `${n}: саналаа өгөх`, sending: 'Илгээж байна', done: (n) => `Таны санал: ${n}`, next: (n) => `Дараагийнх: ${n}`, all: 'Та гурван ангилалд бүгдэд нь саналаа өглөө. Баярлалаа.', voted: 'Та энэ ангилалд саналаа өгсөн байна.',
       top: 'Одоогийн дүн', empty: 'Одоогоор санал ороогүй байна.', soon: 'Санал хураалт удахгүй нээгдэнэ.',
       closed: 'Санал хураалт дууслаа', noList: 'Нэр дэвшигч бүртгэгдээгүй байна.', loading: 'Ачаалж байна',
+      vote: 'Санал өгөх', chart: 'Санал хураалтын дүн', total: 'нийт санал', gap: (n) => `Зөрүү: ${n} санал`, tie: 'Тэнцүү байна', rest: 'Бусад', win: 'Ялагч', lead: 'Тэргүүлж байна', place: (n) => `${n}-р байр`, dot: 'Нэг цэг нь нийт саналын 1%', big: 'Том дэлгэцээр харах',
       foot: 'Нэг төхөөрөмжөөс ангилал бүрт нэг санал авна.',
       e_net: 'Холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоорой.', retry: 'Дахин оролдох',
       e_limit: 'Энэ сүлжээнээс хэт олон санал ирсэн байна. Гар утасныхаа датагаар оролдоорой.',
@@ -29,6 +30,7 @@
       go: (n) => `${n}에게 투표하기`, sending: '전송 중', done: (n) => `내 투표: ${n}`, next: (n) => `다음: ${n}`, all: '세 부문 모두 투표하셨습니다. 감사합니다.', voted: '이 부문에 이미 투표하셨습니다.',
       top: '현재 순위', empty: '아직 투표가 없습니다.', soon: '투표가 곧 시작됩니다.',
       closed: '투표가 종료되었습니다', noList: '등록된 후보가 없습니다.', loading: '불러오는 중',
+      vote: '투표하기', chart: '개표 현황', total: '총 투표수', gap: (n) => `${n}표 차`, tie: '동률', rest: '기타', win: '당선', lead: '1위', place: (n) => `${n}위`, dot: '점 하나는 전체 투표의 1%입니다', big: '큰 화면으로 보기',
       foot: '기기 한 대당 부문별로 한 표만 가능합니다.',
       e_net: '연결하지 못했습니다. 인터넷을 확인하고 다시 시도해 주세요.', retry: '다시 시도',
       e_limit: '이 네트워크에서 투표가 너무 많습니다. 모바일 데이터로 시도해 주세요.',
@@ -44,6 +46,7 @@
       go: (n) => `Vote for ${n}`, sending: 'Sending', done: (n) => `Your vote: ${n}`, next: (n) => `Next: ${n}`, all: 'You have voted in all three categories. Thank you.', voted: 'You have already voted in this category.',
       top: 'Current standings', empty: 'No votes yet.', soon: 'Voting opens soon.',
       closed: 'Voting has ended', noList: 'No nominees yet.', loading: 'Loading',
+      vote: 'Vote', chart: 'Live results', total: 'total votes', gap: (n) => `Lead: ${n} ${n === 1 ? 'vote' : 'votes'}`, tie: 'Tied', rest: 'Others', win: 'Winner', lead: 'Leading', place: (n) => `#${n}`, dot: 'Each dot is 1% of all votes', big: 'Open the big screen',
       foot: 'One vote per category from each device.',
       e_net: 'Couldn\'t connect. Check your internet and try again.', retry: 'Try again',
       e_limit: 'Too many votes from this network. Try using mobile data.',
@@ -62,10 +65,11 @@
     device = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
     store.set('ny27_device', device);
   }
+  // r2: туршилтын саналыг устгасны дараа хөтчид үлдсэн хуучин тэмдэглэгээг тооцохгүй
   let mine = {};
-  try { mine = JSON.parse(store.get('ny27_votes')) || {}; } catch { /* эвдэрсэн утга */ }
+  try { mine = JSON.parse(store.get('ny27_votes_r2')) || {}; } catch { /* эвдэрсэн утга */ }
 
-  let cat = 'leader', data = null, failed = false, chosen = null, error = '', busy = false, query = '', found = null;
+  let view = location.hash === '#results' ? 'chart' : 'vote', cat = 'leader', data = null, failed = false, chosen = null, error = '', busy = false, query = '', found = null;
   const t = () => S[document.documentElement.lang] || S.mn;
 
   // Нэрсийг хэрэглэгчид өөрсдөө бичдэг тул зөвхөн textContent-оор оруулна
@@ -131,6 +135,69 @@
     return list(res.slice(0, limit).map((r) => row(r, { votes: r.votes, max: res[0].votes })));
   }
 
+  // Сонгуулийн график: 100 цэгийн хагас дугуй, тэргүүлэгч хоёр, бусад байр
+  const COLORS = ['#E5262C', '#2F7BFF', '#C98A12', '#17976A', '#E0669B', '#9B6BFF'], REST = '#6E6467';
+  const hues = { leader: new Map(), club: new Map(), member: new Map() };
+  const pct = (v, total) => { const x = (v / total) * 100; return x >= 99.95 ? '100%' : `${x.toFixed(1)}%`; };
+  const seats = (() => {
+    const radii = [74, 93, 112, 131, 150], sum = radii.reduce((a, b) => a + b), pts = [];
+    let left = 100;
+    radii.forEach((r, i) => {
+      const n = i === radii.length - 1 ? left : Math.round((100 * r) / sum); left -= n;
+      for (let k = 0; k < n; k++) { const a = Math.PI * (1 - k / (n - 1)); pts.push({ a, r, x: 165 + r * Math.cos(a), y: 160 - r * Math.sin(a) }); }
+    });
+    return pts.sort((p, q) => q.a - p.a || p.r - q.r);
+  })();
+  function hemicycle(parts, total) {
+    // Хувийг 100 цэгт хамгийн том үлдэгдлийн аргаар хуваарилна
+    const raw = parts.map((p) => (p.votes * 100) / total), n = raw.map(Math.floor);
+    let left = 100 - n.reduce((a, b) => a + b, 0);
+    raw.map((v, i) => [v - n[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { n[i]++; left--; } });
+    const fill = parts.flatMap((p, i) => Array(n[i]).fill(p.color));
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 330 170'); svg.setAttribute('aria-hidden', 'true');
+    seats.forEach((s, i) => {
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', s.x); c.setAttribute('cy', s.y); c.setAttribute('r', 7.1); c.setAttribute('fill', fill[i] || '#30262A');
+      svg.append(c);
+    });
+    return el('div', { className: 'ny-hall' }, svg, el('p', {}, el('strong', {}, String(total)), t().total));
+  }
+  function chart() {
+    const s = t(), res = data.results[cat], total = data.totals[cat], ended = data.status === 'closed';
+    const big = el('a', { className: 'ny-big', href: 'results.html' }, s.big);
+    if (!total) return [el('p', { className: 'ny-note' }, data.status === 'soon' ? s.soon : s.empty), hemicycle([], 0), big];
+    // Байр солигдсон ч өнгө нь хэвээр
+    const top = res.slice(0, COLORS.length), map = hues[cat], ids = new Set(top.map((c) => c.id));
+    [...map.keys()].forEach((id) => { if (!ids.has(id)) map.delete(id); });
+    top.forEach((c) => { if (!map.has(c.id)) { const used = new Set(map.values()); map.set(c.id, COLORS.find((x) => !used.has(x))); } });
+    const hue = (c) => map.get(c.id) || REST, rank = (c) => res.findIndex((r) => r.votes === c.votes) + 1;
+    const [a, b] = res, tie = b && a.votes === b.votes;
+    const flag = (c) => (rank(c) > 1 ? s.place(rank(c)) : ended ? s.win : tie ? s.tie : s.lead);
+    const rest = total - top.reduce((n, c) => n + c.votes, 0);
+    const side = (c) => el('div', { className: 'ny-side', style: `--c:${hue(c)}` }, picture(c), el('div', {},
+      el('span', { className: `ny-flag${ended && rank(c) === 1 ? ' win' : ''}` }, flag(c)),
+      el('span', { className: 'ny-name' }, c.name), el('strong', {}, pct(c.votes, total)), el('span', { className: 'ny-num' }, s.votes(c.votes))));
+    return [
+      hemicycle([a, ...top.slice(2), { votes: rest }, ...(b ? [b] : [])].map((c) => ({ votes: c.votes, color: c.id ? hue(c) : REST })), total),
+      b ? el('p', { className: 'ny-gap' }, tie ? s.tie : s.gap(a.votes - b.votes)) : null,
+      el('div', { className: 'ny-duel' }, side(a), b ? side(b) : null),
+      res.length > 2 ? list(res.slice(2).map((c) => el('div', { className: 'ny-row ny-place', style: `--c:${hue(c)}` },
+        picture(c), el('span', { className: 'ny-name' }, el('small', {}, flag(c)), c.name),
+        el('span', { className: 'ny-share' }, el('strong', {}, pct(c.votes, total)), s.votes(c.votes)),
+        el('span', { className: 'ny-line' }, el('i', { style: `width:${(c.votes / a.votes) * 100}%` }))))) : null,
+      el('p', { className: 'ny-dot' }, s.dot + (rest > 0 ? `. ${s.rest}: ${pct(rest, total)}` : '')), big,
+    ];
+  }
+
+  const modes = el('div', { className: 'ny-modes' });
+  function setView(v) {
+    view = v; chosen = null; error = '';
+    history.replaceState(null, '', v === 'chart' ? '#results' : location.pathname + location.search);
+    paint(); modes.children[v === 'chart' ? 1 : 0].focus({ preventScroll: true });
+    if (v === 'chart') refresh();
+  }
+
   const panel = el('div', { className: 'ny-panel', role: 'tabpanel', id: 'ny-panel' });
   const tabs = el('div', { className: 'ny-tabs', role: 'tablist' });
   const title = el('h2'), sub = el('p'), foot = el('p', { className: 'ny-foot' });
@@ -170,7 +237,7 @@
       else error = { closed: t().e_closed, network_limit: t().e_limit, not_found: t().e_gone }[e.code] || t().e_net;
     }
     busy = false;
-    if (mine[k]) { store.set('ny27_votes', JSON.stringify(mine)); chosen = null; found = null; search.value = ''; }
+    if (mine[k]) { store.set('ny27_votes_r2', JSON.stringify(mine)); chosen = null; found = null; search.value = ''; }
     await refresh();
     if (mine[k]) tabs.scrollIntoView({ block: 'start' });
   }
@@ -184,6 +251,7 @@
     sub.textContent = s.sub; foot.textContent = s.foot; search.placeholder = s.ph; search.setAttribute('aria-label', s.ph);
     document.title = `${s.title} | K-Bridge`;
     document.querySelectorAll('.langs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === document.documentElement.lang)));
+    modes.replaceChildren(...['vote', 'chart'].map((v) => el('button', { type: 'button', 'aria-pressed': String(v === view), onclick: () => { if (v !== view) setView(v); } }, s[v])));
     tabs.replaceChildren(...CATS.map((k) => el('button', {
       type: 'button', className: 'ny-tab', role: 'tab', 'aria-selected': String(k === cat), 'aria-controls': 'ny-panel',
       onclick: () => { if (k !== cat) go(k); },
@@ -193,6 +261,8 @@
     if (!data) {
       out.push(el('p', { className: 'ny-note' }, failed ? s.e_net : s.loading));
       if (failed) out.push(el('button', { type: 'button', className: 'ny-go', onclick: refresh }, s.retry));
+    } else if (view === 'chart') {
+      out.push(...chart());
     } else if (data.status === 'soon') {
       out.push(el('p', { className: 'ny-note' }, s.soon));
       if (cat !== 'member') out.push(everyone(false));
@@ -207,6 +277,7 @@
       const next = CATS.find((k) => !mine[k]);
       out.push(next ? el('button', { type: 'button', className: 'ny-next', onclick: () => { go(next); tabs.scrollIntoView({ block: 'start' }); } }, s.next(s[next]))
         : el('p', { className: 'ny-note' }, s.all));
+      if (!next) out.push(el('button', { type: 'button', className: 'ny-next', onclick: () => { setView('chart'); modes.scrollIntoView({ block: 'start' }); } }, s.chart));
       out.push(el('p', { className: 'ny-sub' }, s.top), standings(10));
     } else {
       const send = chosen && el('button', { type: 'button', className: 'ny-go', disabled: busy, onclick: cast }, busy ? s.sending : s.go(chosen.name));
@@ -236,7 +307,7 @@
   root.append(
     el('div', { className: 'ny-stage' }, el('img', { src: 'newyear-stage.jpg', alt: '' })), snow,
     el('div', { className: 'ny-in' },
-      el('div', { className: 'ny-head' }, el('div', { className: 'ny-year' }, '2027'), title, sub), tabs, panel, foot));
+      el('div', { className: 'ny-head' }, el('div', { className: 'ny-year' }, '2026-2027'), title, sub), modes, tabs, panel, foot));
 
   document.querySelectorAll('.langs button').forEach((b) => {
     b.onclick = () => { document.documentElement.lang = b.dataset.lang; paint(); };
@@ -244,4 +315,5 @@
   paint(); refresh();
   // Хуудас харагдаж байх үед л дүнг шинэчилнэ. Сонголт хийж байх үед дэлгэцийг хөдөлгөхгүй
   setInterval(() => { if (!document.hidden && !busy && !chosen && document.activeElement !== search) refresh(); }, 15000);
+  setInterval(() => { if (!document.hidden && view === 'chart') refresh(); }, 5000);
 })();
