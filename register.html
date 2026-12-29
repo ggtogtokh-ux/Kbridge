@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="ticket.css?v=4" />
+  <link rel="stylesheet" href="ticket.css?v=5" />
 </head>
 <body class="party">
 <main class="invite">
@@ -24,7 +24,7 @@
     <ul class="facts" id="facts"></ul>
     <div class="perks" id="perksBox" hidden><h2>Тасалбарт багтсан</h2><ul id="perks"></ul></div>
     <div class="tear"></div>
-    <a class="btn main" id="mine" hidden>Миний тасалбарыг нээх</a>
+    <div class="mine" id="mine"></div>
     <p class="state" id="state">Ачаалж байна</p>
     <form id="form" hidden>
       <div class="price"><span>Нэг хүний тасалбар</span><strong id="price"></strong></div>
@@ -42,8 +42,8 @@
     <a class="staff" href="register-admin.html">Зохион байгуулагчийн хэсэг</a>
   </section>
 </main>
-<script src="ticket-ko.js?v=3"></script>
-<script src="ticket.js?v=4"></script>
+<script src="ticket-ko.js?v=4"></script>
+<script src="ticket.js?v=5"></script>
 <script>
 const ERR = {
   name: 'Нэрээ бүтнээр нь бичээрэй.', phone: 'Утасны дугаараа шалгаарай.', closed: 'Бүртгэл хаагдсан байна.', full: 'Суудал дүүрсэн байна.',
@@ -51,8 +51,7 @@ const ERR = {
   network_limit: 'Энэ сүлжээнээс олон бүртгэл орсон байна. Гар утасныхаа датагаар оролдоорой.',
 };
 let label = 'Бүртгүүлэх';
-const saved = (() => { try { return localStorage.getItem('ny27_ticket'); } catch { return null; } })();
-if (/^[a-f0-9]{32}$/.test(saved || '')) { $('mine').href = `ticket.html#${saved}`; $('mine').hidden = false; }
+$('mine').append(...MINE.list().map((t) => el('a', { className: 'btn main', href: `ticket.html#${t.token}`, textContent: t.name ? T('Миний тасалбар: {x}', { x: t.name }) : 'Миний тасалбарыг нээх' })));
 (async () => {
   try {
     const i = await api('info');
@@ -72,7 +71,7 @@ $('form').onsubmit = async (e) => {
   $('err').textContent = ''; $('send').disabled = true; $('send').textContent = T('Илгээж байна');
   try {
     const r = await api('register', { name: $('name').value, phone: $('phone').value, website: $('website').value });
-    try { localStorage.setItem('ny27_ticket', r.token); } catch { /* хувийн горим */ }
+    MINE.add(r.token, $('name').value.trim());
     location.href = `ticket.html#${r.token}`;
   } catch (x) {
     $('err').textContent = ERR[x.code] ? T(ERR[x.code]) : NET;

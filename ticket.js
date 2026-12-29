@@ -23,6 +23,17 @@ const won = (n) => (n ? T('{n} вон', { n: n.toLocaleString('en-US') }) : T('�
 const num = (n) => `№${String(n).padStart(3, '0')}`;
 const NET = T('Холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоорой.');
 const ticketUrl = (token) => `${LOCAL ? location.origin : 'https://k-bridge.app'}/ticket.html#${token}`;
+// Энэ утсаар бүртгүүлсэн тасалбарууд. Хуучин хувилбар зөвхөн нэгийг санадаг байсан
+const MINE = {
+  list() {
+    try {
+      const a = JSON.parse(localStorage.getItem('ny27_tickets') || '[]'), old = localStorage.getItem('ny27_ticket');
+      if (old && !a.some((t) => t.token === old)) a.push({ token: old, name: '' });
+      return a.filter((t) => t && /^[a-f0-9]{32}$/.test(t.token));
+    } catch { return []; }
+  },
+  add(token, name) { try { localStorage.setItem('ny27_tickets', JSON.stringify([...this.list().filter((t) => t.token !== token), { token, name }])); } catch { /* хувийн горим */ } },
+};
 async function copy(text, button) {
   const old = button.textContent;
   try { await navigator.clipboard.writeText(text); button.textContent = T('Хуулсан'); } catch { prompt(T('Хуулж аваарай'), text); }

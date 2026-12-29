@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="ticket.css?v=4" />
+  <link rel="stylesheet" href="ticket.css?v=5" />
 </head>
 <body class="party">
 <main class="wrap ticket">
@@ -19,8 +19,8 @@
 </main>
 <script src="qrcode.js?v=1"></script>
 <script src="celebrate.js?v=1"></script>
-<script src="ticket-ko.js?v=3"></script>
-<script src="ticket.js?v=4"></script>
+<script src="ticket-ko.js?v=4"></script>
+<script src="ticket.js?v=5"></script>
 <script>
 const token = location.hash.slice(1);
 let shown = '', timer;
@@ -61,20 +61,59 @@ function pending(t) {
     if (!t.claimed) box.append(say, err);
   }
   if (free || t.claimed) box.append(el('p', { className: 'checking', textContent: 'Зохион байгуулагч баталгаажуулмагц QR тасалбар тань энэ хуудсан дээр өөрөө гарна.' }));
-  box.append(el('p', { className: 'note', textContent: 'Энэ хуудсанд дахин орохын тулд линкээ хадгалаарай.' }));
-  const l = link(); l.className = 'alt'; box.append(l);
+  const keep = el('div', { className: 'keep' }, el('h2', { textContent: 'Хуудсаа хааж болно, бүртгэл тань хэвээр үлдэнэ' }),
+    el('p', { textContent: 'Төлбөр шалгахад хугацаа орно. Дараа нь доорх линкээрээ ороход нэр тань хэвээрээ байж, баталгаажсан бол QR тасалбар гарч ирнэ. Линкээ одоо өөртөө илгээж хадгалаарай.' }));
+  if (navigator.share) keep.append(el('button', { type: 'button', className: 'alt', textContent: 'Линкээ өөртөө илгээх', onclick: () => navigator.share({ title: T('K-Bridge шинэ жилийн тасалбар'), url: ticketUrl(token) }).catch(() => {}) }));
+  const l = link(); l.className = 'alt'; keep.append(l); box.append(keep);
   if (t.rules) box.append(el('div', { className: 'rules' }, el('h2', { textContent: 'Буцаалтын нөхцөл' }), el('p', { textContent: t.rules })));
   return [box];
 }
 function pass(t) {
   const used = t.status === 'used', code = el('div', { className: 'code' }, qr(ticketUrl(token)));
-  if (used) code.append(el('p', { className: 'done', textContent: 'Тавтай морил, та орсон байна' }));
+  if (used) code.append(el('p', { className: 'done', textContent: 'Тавтай морил, та орсон байна' })); else code.append(saveButton(t));
   return [el('article', { className: `pass${used ? ' used' : ''}` },
     el('header', {}, el('p', { textContent: 'Welcome to' }), el('h1', {}, 'New Year ', el('span', { textContent: '2027' }))),
     el('div', { className: 'who' }, el('strong', { textContent: t.name }), el('span', { textContent: num(t.no) })),
     code, el('div', { className: 'tear' }), el('ul', { className: 'facts' }, ...facts(t))),
-  used ? null : el('p', { className: 'note', textContent: 'QR-аа хаалган дээр уншуулна. Нэг удаа л хүчинтэй тул бусдад бүү дамжуулаарай. Дэлгэцийн зургийг нь авч хадгалаарай.' }),
-  used ? null : link()].filter(Boolean);
+  used ? null : saver()].filter(Boolean);
+}
+function saveButton(t) {
+  const b = el('button', { type: 'button', className: 'main', textContent: 'QR-ыг зураг болгож хадгалах' });
+  b.onclick = async () => { b.disabled = true; try { preview(await picture(t)); } finally { b.disabled = false; } };
+  return b;
+}
+function saver() {
+  const l = link(); l.className = 'alt';
+  return el('div', { className: 'memo save' }, el('h2', { textContent: 'QR-аа одоо зургаар хадгалж аваарай' }),
+    el('p', { textContent: 'Дэлгэцийн зургийг нь авах эсвэл QR-ын доорх товчийг дарна. Интернэтгүй үед ч хаалган дээр үзүүлж болно. Нэг удаа л хүчинтэй тул бусдад бүү дамжуулаарай.' }), l);
+}
+// Тасалбарыг нэг зураг болгоно
+async function picture(t) {
+  await document.fonts.ready;
+  const c = el('canvas', { width: 1080, height: 1660 }), g = c.getContext('2d'), F = 'Inter, sans-serif', D = 'Unbounded, Inter, sans-serif';
+  const line = (s, y, font, color, max = 960) => { g.fillStyle = color; g.font = font; g.fillText(s, 540, y, max); };
+  g.fillStyle = '#22050A'; g.fillRect(0, 0, 1080, 1660);
+  const bg = new Image(); bg.src = 'newyear-stage.jpg';
+  try { await bg.decode(); g.drawImage(bg, 0, 60, 1392, 660, 0, 0, 1080, 512); } catch { /* зураггүй ч тасалбар бүрэн */ }
+  const s = g.createLinearGradient(0, 120, 0, 512); s.addColorStop(0, 'rgba(34,5,10,0)'); s.addColorStop(1, '#22050A'); g.fillStyle = s; g.fillRect(0, 0, 1080, 512);
+  g.textAlign = 'center';
+  line('Welcome to', 300, `500 40px ${D}`, '#fff'); line('New Year 2027', 400, `800 88px ${D}`, '#F3C46B');
+  g.fillStyle = '#FFF8EC'; g.beginPath(); g.roundRect(50, 460, 980, 1150, 48); g.fill();
+  line(t.name, 560, `800 60px ${F}`, '#14090B', 900); line(num(t.no), 620, `700 36px ${F}`, '#6A5558');
+  const { size, data } = QRMake(ticketUrl(token), { errorCorrectionLevel: 'M' }).modules, k = Math.floor(680 / (size + 8)), w = k * (size + 8), x0 = Math.round((1080 - w) / 2), y0 = 660;
+  g.fillStyle = '#fff'; g.fillRect(x0, y0, w, w); g.fillStyle = '#14090B';
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (data[y * size + x]) g.fillRect(x0 + (x + 4) * k, y0 + (y + 4) * k, k, k);
+  line(when(t.time || ''), 1410, `800 42px ${F}`, '#14090B', 900); line(T(t.place || ''), 1472, `700 36px ${F}`, '#14090B', 900);
+  line((t.address || '').split('\n')[0], 1526, `500 34px ${F}`, '#6A5558', 900);
+  return c.toDataURL('image/png');
+}
+function preview(src) {
+  const box = el('div', { className: 'shot' }), close = () => { box.remove(); removeEventListener('keydown', esc); }, esc = (e) => { if (e.key === 'Escape') close(); };
+  const x = el('button', { type: 'button', textContent: 'Хаах', onclick: close });
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', T('QR тасалбар'));
+  box.append(el('p', { textContent: 'Зураг дээр удаан дараад хадгална уу.' }), el('img', { src, alt: T('QR тасалбар') }),
+    el('div', {}, el('a', { className: 'btn', href: src, download: 'k-bridge-new-year-2027.png', textContent: 'Татах' }), x));
+  document.body.append(box); addEventListener('keydown', esc); x.focus();
 }
 // QR анх гарч ирэхэд нэг удаа баяр хүргэнэ
 function party() {

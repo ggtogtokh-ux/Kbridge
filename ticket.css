@@ -43,6 +43,13 @@ button:disabled { opacity: .55; cursor: wait; }
 .memo-hint { margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 15px; font-weight: 700; background: #FFD23F; }
 .staff { display: inline-block; margin-top: 18px; padding: 10px 0; font-size: 14px; color: var(--mut); }
 
+.keep { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+.keep h2 { line-height: 1.3; } .keep p { font-size: 15px; margin-top: 6px; color: var(--soft); }
+.save p { margin-top: 6px; } .pass .code .main { margin-top: 16px; color: #fff; background: #C70F17; } .save .alt { color: #fff; }
+.shot { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; background: rgba(11,3,5,.96); }
+.shot p { font-weight: 700; } .shot img { min-height: 0; max-width: 100%; flex: 0 1 auto; object-fit: contain; border-radius: 12px; }
+.shot div { display: flex; gap: 10px; }
+
 /* Урилга: зураг, доор нь тасархай ирмэгтэй тасалбарын хуудас */
 .party { /* Unbounded-д Ө, Ү байхгүй: зөвхөн латин гарчиг, тоонд хэрэглэнэ */ --paper: #FFF8EC; --mut: #6A5558; --disp: Unbounded, Inter, sans-serif; background: #22050A; }
 .party::before { content: none; }
@@ -76,7 +83,8 @@ button:disabled { opacity: .55; cursor: wait; }
 .sheet input { color: var(--ink); background: #fff; border-color: #A48F84; }
 .sheet ::placeholder { color: #76655F; }
 .sheet .note { color: var(--mut); } .sheet .err { color: #B00D14; }
-.sheet #mine { margin: 0 0 22px; color: var(--ink); background: var(--gold); }
+.mine { display: grid; gap: 10px; } .mine:not(:empty) { margin-bottom: 24px; }
+.sheet .mine .main { margin: 0; color: var(--ink); background: var(--gold); overflow-wrap: anywhere; }
 .party :focus-visible { outline-color: #2F7BFF; }
 @media (min-width: 900px) {
   .invite { display: grid; grid-template-columns: 1fr minmax(440px,480px); }
