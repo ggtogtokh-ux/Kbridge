@@ -9,12 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="ticket.css?v=3" />
+  <link rel="stylesheet" href="ticket.css?v=4" />
 </head>
 <body class="party">
 <main class="invite">
   <section class="poster">
-    <a class="brand" href="index.html"><img src="appicon.jpg" alt="" /><span>K-Bridge</span></a>
+    <div class="top"><a class="brand" href="index.html"><img src="appicon.jpg" alt="" /><span>K-Bridge</span></a><div class="langs" data-langs></div></div>
     <div class="title">
       <p>Welcome to</p>
       <h1>New Year <span>2027</span></h1>
@@ -32,19 +32,18 @@
       <input id="name" autocomplete="name" maxlength="60" required />
       <label for="phone">Утасны дугаар</label>
       <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="010-0000-0000" required />
-      <details id="payerBox"><summary>Өөр хүний данснаас төлөх бол</summary>
-        <label for="payer">Шилжүүлэгчийн нэр</label>
-        <input id="payer" maxlength="60" />
-      </details>
+      <p class="memo-hint" id="memoHint">Төлбөр шилжүүлэхдээ гүйлгээний утга дээр энэ утасны дугаараа бичнэ.</p>
       <div class="trap" aria-hidden="true"><input id="website" tabindex="-1" autocomplete="off" /></div>
       <button class="main" id="send">Бүртгүүлэх</button>
       <p class="err" id="err" role="alert"></p>
       <p class="note">Хүн бүр өөрийн нэрээр тусдаа бүртгүүлнэ. Нэр, дугаарыг зөвхөн энэ үдэшлэгийн бүртгэл, төлбөр шалгах, холбоо барихад ашиглана.</p>
     </form>
     <div class="rules" id="rulesBox" hidden><h2>Буцаалтын нөхцөл</h2><p id="rules"></p></div>
+    <a class="staff" href="register-admin.html">Зохион байгуулагчийн хэсэг</a>
   </section>
 </main>
-<script src="ticket.js?v=2"></script>
+<script src="ticket-ko.js?v=1"></script>
+<script src="ticket.js?v=3"></script>
 <script>
 const ERR = {
   name: 'Нэрээ бүтнээр нь бичээрэй.', phone: 'Утасны дугаараа шалгаарай.', closed: 'Бүртгэл хаагдсан байна.', full: 'Суудал дүүрсэн байна.',
@@ -61,23 +60,23 @@ if (/^[a-f0-9]{32}$/.test(saved || '')) { $('mine').href = `ticket.html#${saved}
     const perks = i.perks.split('\n').filter((x) => x.trim());
     $('perks').append(...perks.map((x) => el('li', { textContent: x }))); $('perksBox').hidden = !perks.length;
     $('rules').textContent = i.rules; $('rulesBox').hidden = !i.rules;
-    $('price').textContent = won(i.price); $('payerBox').hidden = !i.price;
+    $('price').textContent = won(i.price); $('memoHint').hidden = !i.price;
     const ready = i.open && !i.full;
-    label = i.price && i.payReady ? 'Бүртгүүлээд төлөх' : 'Бүртгүүлэх'; $('send').textContent = label;
+    label = i.price && i.payReady ? 'Бүртгүүлээд төлөх' : 'Бүртгүүлэх'; $('send').textContent = T(label);
     $('form').hidden = !ready; $('state').hidden = ready;
-    $('state').textContent = i.full && i.open ? 'Суудал дүүрсэн байна.' : 'Бүртгэл одоогоор нээгдээгүй байна.';
+    $('state').textContent = T(i.full && i.open ? 'Суудал дүүрсэн байна.' : 'Бүртгэл одоогоор нээгдээгүй байна.');
   } catch { $('state').textContent = NET; }
 })();
 $('form').onsubmit = async (e) => {
   e.preventDefault();
-  $('err').textContent = ''; $('send').disabled = true; $('send').textContent = 'Илгээж байна';
+  $('err').textContent = ''; $('send').disabled = true; $('send').textContent = T('Илгээж байна');
   try {
-    const r = await api('register', { name: $('name').value, phone: $('phone').value, payer: $('payer').value, website: $('website').value });
+    const r = await api('register', { name: $('name').value, phone: $('phone').value, website: $('website').value });
     try { localStorage.setItem('ny27_ticket', r.token); } catch { /* хувийн горим */ }
     location.href = `ticket.html#${r.token}`;
   } catch (x) {
-    $('err').textContent = ERR[x.code] || NET;
-    $('send').disabled = false; $('send').textContent = label;
+    $('err').textContent = ERR[x.code] ? T(ERR[x.code]) : NET;
+    $('send').disabled = false; $('send').textContent = T(label);
   }
 };
 </script>

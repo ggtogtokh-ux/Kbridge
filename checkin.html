@@ -9,11 +9,11 @@
   <link rel="icon" href="appicon.jpg" type="image/jpeg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="ticket.css?v=3" />
+  <link rel="stylesheet" href="ticket.css?v=4" />
 </head>
 <body class="">
 <main class="wrap">
-  <h1>Тасалбар шалгах</h1>
+  <div class="top"><h1>Тасалбар шалгах</h1><div class="langs" data-langs></div></div>
   <form id="login" class="panel">
     <label for="key">Хаалганы код</label>
     <input id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" required />
@@ -33,17 +33,18 @@
 </main>
 <button class="answer" id="answer" type="button" hidden></button>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" integrity="sha384-hStSInNIZ8ljtOVrmrgf7zdHMapaLBWoSnPTtF0nzsybp4+LuhDz6sHuEVpWIX8o" crossorigin="anonymous"></script>
-<script src="ticket.js?v=2"></script>
+<script src="ticket-ko.js?v=1"></script>
+<script src="ticket.js?v=3"></script>
 <script>
 let key = '', busy = false, last = '', lastAt = 0, closeTimer;
 const canvas = document.createElement('canvas'), g = canvas.getContext('2d', { willReadFrequently: true });
 const TEXT = { ok: ['ok', 'Тавтай морил'], used: ['no', 'Аль хэдийн орсон'], unpaid: ['wait', 'Төлбөр баталгаажаагүй'], unknown: ['no', 'Хүчингүй тасалбар'] };
-const count = (r) => { $('count').textContent = `Орсон ${r.inside} / ${r.expected}`; };
+const count = (r) => { $('count').textContent = T('Орсон {a} / {b}', { a: r.inside, b: r.expected }); };
 function answer(r) {
   const [cls, title] = TEXT[r.result];
   $('answer').className = `answer ${cls}`;
   $('answer').replaceChildren(el('strong', { textContent: title }), r.name ? el('b', { textContent: r.name }) : '', r.no ? el('span', { textContent: num(r.no) }) : '',
-    r.result === 'used' && r.usedAt ? el('span', { textContent: `${new Date(r.usedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} цагт орсон` }) : '', el('span', { textContent: 'Үргэлжлүүлэхийн тулд дарна уу' }));
+    r.result === 'used' && r.usedAt ? el('span', { textContent: T('{t} цагт орсон', { t: new Date(r.usedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) }) }) : '', el('span', { textContent: 'Үргэлжлүүлэхийн тулд дарна уу' }));
   $('answer').hidden = false; navigator.vibrate?.(r.result === 'ok' ? 80 : [120, 80, 120]);
   clearTimeout(closeTimer); if (r.result === 'ok') closeTimer = setTimeout(close, 2500);
 }
@@ -71,22 +72,24 @@ function scan() {
 }
 $('login').onsubmit = async (e) => {
   e.preventDefault(); $('err').textContent = ''; key = $('key').value.trim();
-  try { count(await api('door', { key })); } catch (x) { $('err').textContent = x.code === 'bad_key' ? 'Код буруу байна.' : NET; return; }
+  try { count(await api('door', { key })); } catch (x) { $('err').textContent = x.code === 'bad_key' ? T('Код буруу байна.') : NET; return; }
   $('login').hidden = true; $('panel').hidden = false;
   try {
     $('video').srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } } });
     await $('video').play(); navigator.wakeLock?.request('screen').catch(() => {});
-    if (window.jsQR) scan(); else $('hint').textContent = 'QR уншигч ачаалагдсангүй. Хуудсаа дахин ачаална уу.';
-  } catch { $('hint').textContent = 'Камер нээгдсэнгүй. Хөтчийн тохиргоонд камерын зөвшөөрлийг нээгээд хуудсаа дахин ачаална уу. №-ээр хайж болно.'; }
+    if (window.jsQR) scan(); else $('hint').textContent = T('QR уншигч ачаалагдсангүй. Хуудсаа дахин ачаална уу.');
+  } catch { $('hint').textContent = T('Камер нээгдсэнгүй. Хөтчийн тохиргоонд камерын зөвшөөрлийг нээгээд хуудсаа дахин ачаална уу. №-ээр хайж болно.'); }
 };
+// Удирдлагын хуудаснаас кодтой линкээр ирвэл шууд эхэлнэ
+if (/^[A-Z0-9]{10}$/.test(location.hash.slice(1))) { $('key').value = location.hash.slice(1); $('login').requestSubmit(); }
 $('manual').onsubmit = async (e) => {
   e.preventDefault(); $('err').textContent = '';
   try {
     const t = await api('find', { key, no: Number($('no').value) });
     if (t.status === 'used') answer({ ...t, result: 'used' }); else if (t.status === 'pending') answer({ ...t, result: 'unpaid' });
-    else if (confirm(`${num(t.no)} ${t.name}. Энэ хүн мөн үү?`)) await check(t.token);
+    else if (confirm(T('{n} {x}. Энэ хүн мөн үү?', { n: num(t.no), x: t.name }))) await check(t.token);
     $('no').value = '';
-  } catch (x) { $('err').textContent = x.code === 'not_found' ? 'Ийм дугаартай тасалбар алга.' : NET; }
+  } catch (x) { $('err').textContent = x.code === 'not_found' ? T('Ийм дугаартай тасалбар алга.') : NET; }
 };
 </script>
 </body>

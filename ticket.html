@@ -10,16 +10,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="ticket.css?v=3" />
+  <link rel="stylesheet" href="ticket.css?v=4" />
 </head>
 <body class="party">
 <main class="wrap ticket">
-  <a class="brand" href="index.html"><img src="appicon.jpg" alt="" /><span>K-Bridge</span></a>
+  <div class="top"><a class="brand" href="index.html"><img src="appicon.jpg" alt="" /><span>K-Bridge</span></a><div class="langs" data-langs></div></div>
   <div id="view" aria-live="polite"><section class="panel"><p>Ачаалж байна</p></section></div>
 </main>
 <script src="qrcode.js?v=1"></script>
 <script src="celebrate.js?v=1"></script>
-<script src="ticket.js?v=2"></script>
+<script src="ticket-ko.js?v=1"></script>
+<script src="ticket.js?v=3"></script>
 <script>
 const token = location.hash.slice(1);
 let shown = '', timer;
@@ -34,7 +35,7 @@ function steps(now) {
   }));
 }
 function copyRow(label, value, raw) {
-  const b = el('button', { type: 'button', textContent: 'Хуулах' }); b.setAttribute('aria-label', `${label} хуулах`);
+  const b = el('button', { type: 'button', textContent: 'Хуулах' }); b.setAttribute('aria-label', T('{x} хуулах', { x: T(label) }));
   b.onclick = () => copy(raw || value, b);
   return el('div', { className: 'copy' }, el('div', {}, el('span', { textContent: label }), el('strong', { textContent: value })), raw === false ? null : b);
 }
@@ -45,12 +46,17 @@ function pending(t) {
   if (!free && bank) {
     const say = el('button', { type: 'button', className: 'main', textContent: 'Шилжүүлчихлээ' });
     say.onclick = async () => {
+      if (!confirm(T('Гүйлгээний утга дээр {p} дугаараа бичиж шилжүүлсэн үү?', { p: t.phone }))) {
+        err.textContent = T('Дугаараа бичээгүй шилжүүлсэн бол зохион байгуулагчид мэдэгдээрэй. Хараахан шилжүүлээгүй бол дээрх дугаарыг хуулж бичээрэй.');
+        return;
+      }
       say.disabled = true;
       try { show(await api('claim', { token })); } catch { say.disabled = false; err.textContent = NET; }
     };
     const err = el('p', { className: 'err' }); err.setAttribute('role', 'alert');
     box.append(copyRow('Төлөх дүн', won(t.price), String(t.price)), copyRow(t.bank, t.account), t.holder ? copyRow('Хүлээн авагч', t.holder, false) : '',
-      el('p', { className: 'sender' }, 'Гүйлгээг ', el('b', { textContent: t.payer }), ' нэрээр шилжүүлээрэй. Өөр нэрээр орвол таны төлбөрийг таних боломжгүй.'));
+      el('div', { className: 'memo' }, el('h2', { textContent: 'Гүйлгээний утга дээр утасны дугаараа заавал бичээрэй' }), copyRow('Утасны дугаар', t.phone),
+        el('p', { textContent: 'Дугаар байхгүй бол хэн төлснийг таних боломжгүй, QR тасалбар тань гарахгүй. Багтахгүй бол сүүлийн 8 орныг бичээрэй.' })));
     if (t.payLink && !t.claimed) box.append(el('a', { className: 'btn alt', href: t.payLink, target: '_blank', rel: 'noopener', textContent: 'Аппаар төлөх' }));
     if (!t.claimed) box.append(say, err);
   }

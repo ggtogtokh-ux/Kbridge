@@ -1,6 +1,15 @@
 // Бүртгэл, тасалбар, удирдлага, хаалганы хуудсуудын нийтлэг хэсэг
 const $ = (id) => document.getElementById(id);
-const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter((k) => k != null)); return n; };
+// Хэл: монгол бичвэр өөрөө түлхүүр болно. ticket-ko.js ачаалсан хуудсанд л солигдоно
+const LANG = (() => {
+  if (!window.TICKET_KO) return 'mn';
+  const q = new URLSearchParams(location.search).get('lang');
+  try { if (q === 'ko' || q === 'mn') localStorage.setItem('ny27_lang', q); return localStorage.getItem('ny27_lang') === 'ko' ? 'ko' : 'mn'; } catch { return q === 'ko' ? 'ko' : 'mn'; }
+})();
+const T = (s, v = {}) => ((LANG === 'ko' && Object.hasOwn(window.TICKET_KO, s) && window.TICKET_KO[s]) || s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); if (typeof props.textContent === 'string') n.textContent = T(props.textContent); n.append(...kids.filter((k) => k != null)); return n; };
+const DAYS = { Даваа: '월요일', Мягмар: '화요일', Лхагва: '수요일', Пүрэв: '목요일', Баасан: '금요일', Бямба: '토요일', Ням: '일요일' };
+const when = (s) => (LANG === 'ko' ? s.replace(/Даваа|Мягмар|Лхагва|Пүрэв|Баасан|Бямба|Ням/g, (d) => DAYS[d]) : s);
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 async function api(action, body = {}) {
   const r = await fetch(LOCAL ? '/nyticket' : 'https://asia-northeast3-k-bridge-684ca.cloudfunctions.net/nyticket', {
@@ -10,13 +19,13 @@ async function api(action, body = {}) {
   if (!r.ok) throw Object.assign(new Error(j.error), { code: j.error });
   return j;
 }
-const won = (n) => (n ? `${n.toLocaleString('en-US')} вон` : 'Үнэгүй');
+const won = (n) => (n ? T('{n} вон', { n: n.toLocaleString('en-US') }) : T('Үнэгүй'));
 const num = (n) => `№${String(n).padStart(3, '0')}`;
-const NET = 'Холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоорой.';
+const NET = T('Холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоорой.');
 const ticketUrl = (token) => `${LOCAL ? location.origin : 'https://k-bridge.app'}/ticket.html#${token}`;
 async function copy(text, button) {
   const old = button.textContent;
-  try { await navigator.clipboard.writeText(text); button.textContent = 'Хуулсан'; } catch { prompt('Хуулж аваарай', text); }
+  try { await navigator.clipboard.writeText(text); button.textContent = T('Хуулсан'); } catch { prompt(T('Хуулж аваарай'), text); }
   setTimeout(() => { button.textContent = old; }, 1600);
 }
 function qr(text) {
@@ -25,7 +34,7 @@ function qr(text) {
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (data[y * size + x]) d += `M${x + q} ${y + q}h1v1h-1z`;
   const svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
   svg.setAttribute('viewBox', `0 0 ${size + q * 2} ${size + q * 2}`); svg.setAttribute('shape-rendering', 'crispEdges');
-  svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Орох QR код');
+  svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', T('Орох QR код'));
   path.setAttribute('d', d); path.setAttribute('fill', '#14090B'); svg.append(path);
   return svg;
 }
@@ -41,10 +50,21 @@ function facts(t) {
   if (addr) { const b = el('button', { type: 'button', textContent: 'Хаяг хуулах' }); b.onclick = () => copy(addr, b); tools.append(b); }
   tools.append(el('a', { href: mapUrl(t), target: '_blank', rel: 'noopener', textContent: 'Газрын зураг' }));
   const lines = (t.subway || '').split(/[\s,]+/).filter(Boolean);
-  return [t.time && el('li', {}, icon(ICONS.time), el('div', {}, el('b', { textContent: t.time }))),
+  return [t.time && el('li', {}, icon(ICONS.time), el('div', {}, el('b', { textContent: when(t.time) }))),
     t.place && el('li', {}, icon(ICONS.place), el('div', {}, el('b', { textContent: t.place }), t.address ? el('span', { textContent: t.address }) : null, tools)),
     t.station && el('li', {}, icon(ICONS.metro), el('div', {}, el('b', { textContent: t.station }),
       el('div', { className: 'metro' }, ...lines.map((n) => { const i = el('i', { textContent: n }); i.style.background = LINES[n] || '#55484A'; return i; }),
-        lines.length ? el('span', { textContent: '-р шугам' }) : null, t.exit ? el('em', { textContent: `${t.exit}-р гарц` }) : null),
+        lines.length ? el('span', { textContent: '-р шугам' }) : null, t.exit ? el('em', { textContent: T('{n}-р гарц', { n: t.exit }) }) : null),
       t.walk ? el('span', { textContent: t.walk }) : null))].filter(Boolean);
+}
+// Хуудсан дээрх бэлэн бичвэрийг орчуулж, хэл солих товч гаргана
+if (window.TICKET_KO) {
+  document.documentElement.lang = LANG; document.title = T(document.title);
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) { const n = walk.currentNode, x = n.data.trim(); if (x && n.parentNode.tagName !== 'SCRIPT') { const y = T(x); if (y !== x) n.data = n.data.replace(x, () => y); } }
+  document.querySelector('[data-langs]').append(...[['mn', 'Монгол'], ['ko', '한국어']].map(([k, name]) => {
+    const b = el('button', { type: 'button', textContent: name, lang: k }); b.setAttribute('aria-pressed', String(k === LANG));
+    b.onclick = () => { if (k === LANG) return; try { localStorage.setItem('ny27_lang', k); } catch { /* хувийн горим */ } const u = new URL(location.href); u.searchParams.set('lang', k); history.replaceState(null, '', u); location.reload(); };
+    return b;
+  }));
 }
