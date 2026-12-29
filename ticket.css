@@ -122,6 +122,7 @@ button:disabled { opacity: .55; cursor: wait; }
 .people li { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; align-items: center; background: #1A0C0F; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
 .people b { font-size: 17px; overflow-wrap: anywhere; }
 .people p { font-size: 14px; color: var(--soft); overflow-wrap: anywhere; }
+.people a { color: #fff; }
 .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .acts button { font-size: 15px; min-height: 44px; padding: 8px 14px; }
 .go { color: var(--ink); background: var(--gold); }

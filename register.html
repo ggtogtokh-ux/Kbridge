@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="ticket.css?v=2" />
+  <link rel="stylesheet" href="ticket.css?v=3" />
 </head>
 <body class="party">
 <main class="invite">
@@ -63,7 +63,7 @@ if (/^[a-f0-9]{32}$/.test(saved || '')) { $('mine').href = `ticket.html#${saved}
     $('rules').textContent = i.rules; $('rulesBox').hidden = !i.rules;
     $('price').textContent = won(i.price); $('payerBox').hidden = !i.price;
     const ready = i.open && !i.full;
-    label = i.price ? 'Бүртгүүлээд төлөх' : 'Бүртгүүлэх'; $('send').textContent = label;
+    label = i.price && i.payReady ? 'Бүртгүүлээд төлөх' : 'Бүртгүүлэх'; $('send').textContent = label;
     $('form').hidden = !ready; $('state').hidden = ready;
     $('state').textContent = i.full && i.open ? 'Суудал дүүрсэн байна.' : 'Бүртгэл одоогоор нээгдээгүй байна.';
   } catch { $('state').textContent = NET; }

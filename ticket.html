@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="ticket.css?v=2" />
+  <link rel="stylesheet" href="ticket.css?v=3" />
 </head>
 <body class="party">
 <main class="wrap ticket">
@@ -39,9 +39,10 @@ function copyRow(label, value, raw) {
   return el('div', { className: 'copy' }, el('div', {}, el('span', { textContent: label }), el('strong', { textContent: value })), raw === false ? null : b);
 }
 function pending(t) {
-  const free = !t.price, box = el('section', { className: 'panel pay' });
-  box.append(steps(1), el('h1', { textContent: free ? 'Бүртгэлийг шалгаж байна' : t.claimed ? 'Төлбөрийг шалгаж байна' : 'Төлбөрөө шилжүүлээрэй' }), el('p', { className: 'when', textContent: `${t.name}, ${num(t.no)}` }));
-  if (!free) {
+  const free = !t.price, bank = !!(t.bank && t.account && t.holder), box = el('section', { className: 'panel pay' });
+  box.append(steps(1), el('h1', { textContent: free ? 'Бүртгэлийг шалгаж байна' : !bank ? 'Таны бүртгэл хүлээн авлаа' : t.claimed ? 'Төлбөрийг шалгаж байна' : 'Төлбөрөө шилжүүлээрэй' }), el('p', { className: 'when', textContent: `${t.name}, ${num(t.no)}` }));
+  if (!free && !bank) box.append(copyRow('Төлөх дүн', won(t.price), false), el('p', { className: 'checking', textContent: 'Төлбөр төлөх данс удахгүй энэ хуудсан дээр гарна. Линкээ хадгалаад дараа дахин ороорой.' }));
+  if (!free && bank) {
     const say = el('button', { type: 'button', className: 'main', textContent: 'Шилжүүлчихлээ' });
     say.onclick = async () => {
       say.disabled = true;
