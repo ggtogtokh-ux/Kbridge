@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex" />
+  <title>Миний тасалбар | K-Bridge</title>
+  <link rel="icon" href="appicon.jpg" type="image/jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="ticket.css?v=1" />
+</head>
+<body class="party">
+<main class="wrap">
+  <a class="brand" href="index.html"><img src="appicon.jpg" alt="" /><span>K-Bridge</span></a>
+  <div id="view" aria-live="polite"><section class="panel"><p>Ачаалж байна</p></section></div>
+</main>
+<script src="qrcode.js?v=1"></script>
+<script src="ticket.js?v=1"></script>
+<script>
+const token = location.hash.slice(1);
+let shown = '', timer;
+const row = (k, v) => (v ? [el('dt', { textContent: k }), el('dd', { textContent: v })] : []);
+function link() {
+  const b = el('button', { className: 'main', type: 'button', textContent: 'Тасалбарын линкээ хуулах' });
+  b.onclick = () => copy(ticketUrl(token), b);
+  return b;
+}
+function pending(t) {
+  const free = !t.price, box = el('section', { className: 'panel' });
+  box.append(el('h1', { textContent: free ? 'Бүртгэлийг шалгаж байна' : 'Төлбөрөө шилжүүлээрэй' }), el('p', { className: 'when', textContent: `${t.name}, ${num(t.no)}` }));
+  if (!free) {
+    const acct = el('p', { className: 'acct', textContent: t.pay }), b = el('button', { type: 'button', textContent: 'Дансны мэдээллийг хуулах' });
+    b.onclick = () => copy(t.pay, b);
+    box.append(el('div', { className: 'price', style: 'margin-top:18px' }, el('span', { textContent: 'Төлөх дүн' }), el('strong', { textContent: won(t.price) })),
+      acct, b, el('p', { className: 'note', textContent: `Шилжүүлэгчийн нэр: ${t.payer}. Өөр нэрээр шилжүүлбэл төлбөрийг таних боломжгүй болно.` }));
+  }
+  box.append(el('p', { className: 'note', textContent: 'Зохион байгуулагч баталгаажуулмагц QR тасалбар энэ хуудсан дээр гарна. Линкээ хадгалаад дараа нь дахин нээж болно.' }), link());
+  return [box];
+}
+function pass(t) {
+  const used = t.status === 'used', code = el('div', { className: 'code' }, qr(ticketUrl(token)));
+  if (used) code.append(el('p', { className: 'done', textContent: 'Тавтай морил, та орсон байна' }));
+  code.append(el('p', { className: 'who', textContent: t.name }), el('p', { className: 'no', textContent: `Тасалбар ${num(t.no)}` }));
+  return [el('article', { className: `pass${used ? ' used' : ''}` },
+    el('header', {}, el('p', { textContent: 'Welcome to' }), el('h1', { textContent: 'New Year 2027' })), code,
+    el('dl', {}, ...row('Хэзээ', t.time), ...row('Хаана', t.place))),
+  used ? null : el('p', { className: 'note', textContent: 'Энэ QR-ыг хаалган дээр уншуулна. Нэг удаа л хүчинтэй тул бусдад бүү дамжуулаарай. Дэлгэцийн зургийг нь авч хадгалаарай.' }),
+  used ? null : link()].filter(Boolean);
+}
+async function load() {
+  clearTimeout(timer);
+  let next = 15000;
+  try {
+    const t = await api('ticket', { token }), sig = JSON.stringify(t);
+    if (sig !== shown) { shown = sig; $('view').replaceChildren(...(t.status === 'pending' ? pending(t) : pass(t))); }
+    if (t.status === 'used') next = 0;
+  } catch (e) {
+    const gone = e.code === 'not_found';
+    if (gone || !shown) $('view').replaceChildren(el('section', { className: 'panel' }, el('h2', { textContent: gone ? 'Тасалбар олдсонгүй' : NET }),
+      gone ? el('p', { className: 'note', textContent: 'Линкээ бүтнээр нь нээсэн эсэхээ шалгаарай, эсвэл зохион байгуулагчтай холбогдоорой.' }) : null));
+    if (gone) next = 0;
+  }
+  if (next) timer = setTimeout(() => (document.hidden ? load.later = true : load()), next);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && load.later) { load.later = false; load(); } });
+addEventListener('hashchange', () => location.reload());
+load();
+</script>
+</body>
+</html>

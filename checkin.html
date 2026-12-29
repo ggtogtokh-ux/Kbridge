@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex" />
+  <title>Хаалга | K-Bridge</title>
+  <link rel="icon" href="appicon.jpg" type="image/jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="ticket.css?v=1" />
+</head>
+<body class="">
+<main class="wrap">
+  <h1>Тасалбар шалгах</h1>
+  <form id="login" class="panel">
+    <label for="key">Хаалганы код</label>
+    <input id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" required />
+    <button class="main">Эхлэх</button>
+  </form>
+  <div id="panel" hidden>
+    <p class="when" id="count"></p>
+    <div class="cam"><video id="video" playsinline muted></video></div>
+    <p class="note" id="hint">QR кодыг хүрээн дотор барина уу.</p>
+    <form id="manual" class="panel">
+      <label for="no">QR уншихгүй бол тасалбарын №</label>
+      <input id="no" type="number" inputmode="numeric" min="1" required />
+      <button class="main">Хайх</button>
+    </form>
+  </div>
+  <p class="err" id="err" role="alert"></p>
+</main>
+<button class="answer" id="answer" type="button" hidden></button>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" integrity="sha384-hStSInNIZ8ljtOVrmrgf7zdHMapaLBWoSnPTtF0nzsybp4+LuhDz6sHuEVpWIX8o" crossorigin="anonymous"></script>
+<script src="ticket.js?v=1"></script>
+<script>
+let key = '', busy = false, last = '', lastAt = 0, closeTimer;
+const canvas = document.createElement('canvas'), g = canvas.getContext('2d', { willReadFrequently: true });
+const TEXT = { ok: ['ok', 'Тавтай морил'], used: ['no', 'Аль хэдийн орсон'], unpaid: ['wait', 'Төлбөр баталгаажаагүй'], unknown: ['no', 'Хүчингүй тасалбар'] };
+const count = (r) => { $('count').textContent = `Орсон ${r.inside} / ${r.expected}`; };
+function answer(r) {
+  const [cls, title] = TEXT[r.result];
+  $('answer').className = `answer ${cls}`;
+  $('answer').replaceChildren(el('strong', { textContent: title }), r.name ? el('b', { textContent: r.name }) : '', r.no ? el('span', { textContent: num(r.no) }) : '',
+    r.result === 'used' && r.usedAt ? el('span', { textContent: `${new Date(r.usedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} цагт орсон` }) : '', el('span', { textContent: 'Үргэлжлүүлэхийн тулд дарна уу' }));
+  $('answer').hidden = false; navigator.vibrate?.(r.result === 'ok' ? 80 : [120, 80, 120]);
+  clearTimeout(closeTimer); if (r.result === 'ok') closeTimer = setTimeout(close, 2500);
+}
+function close() { clearTimeout(closeTimer); $('answer').hidden = true; lastAt = Date.now(); }
+$('answer').onclick = close;
+async function check(token) {
+  busy = true; $('err').textContent = '';
+  try { const r = await api('checkin', { key, token }); count(r); answer(r); } catch { $('err').textContent = NET; last = ''; }
+  busy = false;
+}
+function scan() {
+  const v = $('video');
+  if (!busy && $('answer').hidden && v.readyState >= 2 && !document.hidden) {
+    const k = Math.min(1, 640 / Math.min(v.videoWidth, v.videoHeight)), side = Math.round(Math.min(v.videoWidth, v.videoHeight) * k);
+    canvas.width = canvas.height = side;
+    g.drawImage(v, (v.videoWidth - side / k) / 2, (v.videoHeight - side / k) / 2, side / k, side / k, 0, 0, side, side);
+    const hit = jsQR(g.getImageData(0, 0, side, side).data, side, side, { inversionAttempts: 'dontInvert' });
+    if (hit && hit.data) {
+      // Нэг QR камерын өмнө байсаар байвал дахин дахин шалгахгүй
+      const token = (hit.data.match(/#([a-f0-9]{32})$/) || [])[1] || 'x', again = token === last && Date.now() - lastAt < 4000;
+      if (again) lastAt = Date.now(); else { last = token; check(token); }
+    }
+  }
+  setTimeout(scan, 120);
+}
+$('login').onsubmit = async (e) => {
+  e.preventDefault(); $('err').textContent = ''; key = $('key').value.trim();
+  try { count(await api('door', { key })); } catch (x) { $('err').textContent = x.code === 'bad_key' ? 'Код буруу байна.' : NET; return; }
+  $('login').hidden = true; $('panel').hidden = false;
+  try {
+    $('video').srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } } });
+    await $('video').play(); navigator.wakeLock?.request('screen').catch(() => {});
+    if (window.jsQR) scan(); else $('hint').textContent = 'QR уншигч ачаалагдсангүй. Хуудсаа дахин ачаална уу.';
+  } catch { $('hint').textContent = 'Камер нээгдсэнгүй. Хөтчийн тохиргоонд камерын зөвшөөрлийг нээгээд хуудсаа дахин ачаална уу. №-ээр хайж болно.'; }
+};
+$('manual').onsubmit = async (e) => {
+  e.preventDefault(); $('err').textContent = '';
+  try {
+    const t = await api('find', { key, no: Number($('no').value) });
+    if (t.status === 'used') answer({ ...t, result: 'used' }); else if (t.status === 'pending') answer({ ...t, result: 'unpaid' });
+    else if (confirm(`${num(t.no)} ${t.name}. Энэ хүн мөн үү?`)) await check(t.token);
+    $('no').value = '';
+  } catch (x) { $('err').textContent = x.code === 'not_found' ? 'Ийм дугаартай тасалбар алга.' : NET; }
+};
+</script>
+</body>
+</html>
