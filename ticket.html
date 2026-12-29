@@ -8,53 +8,86 @@
   <title>Миний тасалбар | K-Bridge</title>
   <link rel="icon" href="appicon.jpg" type="image/jpeg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="ticket.css?v=1" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="ticket.css?v=2" />
 </head>
 <body class="party">
-<main class="wrap">
+<main class="wrap ticket">
   <a class="brand" href="index.html"><img src="appicon.jpg" alt="" /><span>K-Bridge</span></a>
   <div id="view" aria-live="polite"><section class="panel"><p>Ачаалж байна</p></section></div>
 </main>
 <script src="qrcode.js?v=1"></script>
-<script src="ticket.js?v=1"></script>
+<script src="celebrate.js?v=1"></script>
+<script src="ticket.js?v=2"></script>
 <script>
 const token = location.hash.slice(1);
 let shown = '', timer;
-const row = (k, v) => (v ? [el('dt', { textContent: k }), el('dd', { textContent: v })] : []);
 function link() {
   const b = el('button', { className: 'main', type: 'button', textContent: 'Тасалбарын линкээ хуулах' });
   b.onclick = () => copy(ticketUrl(token), b);
   return b;
 }
+function steps(now) {
+  return el('ol', { className: 'steps' }, ...['Бүртгүүлсэн', 'Төлбөр', 'QR тасалбар'].map((x, i) => {
+    const li = el('li', { textContent: x, className: i < now ? 'did' : '' }); if (i === now) li.setAttribute('aria-current', 'step'); return li;
+  }));
+}
+function copyRow(label, value, raw) {
+  const b = el('button', { type: 'button', textContent: 'Хуулах' }); b.setAttribute('aria-label', `${label} хуулах`);
+  b.onclick = () => copy(raw || value, b);
+  return el('div', { className: 'copy' }, el('div', {}, el('span', { textContent: label }), el('strong', { textContent: value })), raw === false ? null : b);
+}
 function pending(t) {
-  const free = !t.price, box = el('section', { className: 'panel' });
-  box.append(el('h1', { textContent: free ? 'Бүртгэлийг шалгаж байна' : 'Төлбөрөө шилжүүлээрэй' }), el('p', { className: 'when', textContent: `${t.name}, ${num(t.no)}` }));
+  const free = !t.price, box = el('section', { className: 'panel pay' });
+  box.append(steps(1), el('h1', { textContent: free ? 'Бүртгэлийг шалгаж байна' : t.claimed ? 'Төлбөрийг шалгаж байна' : 'Төлбөрөө шилжүүлээрэй' }), el('p', { className: 'when', textContent: `${t.name}, ${num(t.no)}` }));
   if (!free) {
-    const acct = el('p', { className: 'acct', textContent: t.pay }), b = el('button', { type: 'button', textContent: 'Дансны мэдээллийг хуулах' });
-    b.onclick = () => copy(t.pay, b);
-    box.append(el('div', { className: 'price', style: 'margin-top:18px' }, el('span', { textContent: 'Төлөх дүн' }), el('strong', { textContent: won(t.price) })),
-      acct, b, el('p', { className: 'note', textContent: `Шилжүүлэгчийн нэр: ${t.payer}. Өөр нэрээр шилжүүлбэл төлбөрийг таних боломжгүй болно.` }));
+    const say = el('button', { type: 'button', className: 'main', textContent: 'Шилжүүлчихлээ' });
+    say.onclick = async () => {
+      say.disabled = true;
+      try { show(await api('claim', { token })); } catch { say.disabled = false; err.textContent = NET; }
+    };
+    const err = el('p', { className: 'err' }); err.setAttribute('role', 'alert');
+    box.append(copyRow('Төлөх дүн', won(t.price), String(t.price)), copyRow(t.bank, t.account), copyRow('Хүлээн авагч', t.holder, false),
+      el('p', { className: 'sender' }, 'Гүйлгээг ', el('b', { textContent: t.payer }), ' нэрээр шилжүүлээрэй. Өөр нэрээр орвол таны төлбөрийг таних боломжгүй.'));
+    if (t.payLink && !t.claimed) box.append(el('a', { className: 'btn alt', href: t.payLink, target: '_blank', rel: 'noopener', textContent: 'Аппаар төлөх' }));
+    if (!t.claimed) box.append(say, err);
   }
-  box.append(el('p', { className: 'note', textContent: 'Зохион байгуулагч баталгаажуулмагц QR тасалбар энэ хуудсан дээр гарна. Линкээ хадгалаад дараа нь дахин нээж болно.' }), link());
+  if (free || t.claimed) box.append(el('p', { className: 'checking', textContent: 'Зохион байгуулагч баталгаажуулмагц QR тасалбар тань энэ хуудсан дээр өөрөө гарна.' }));
+  box.append(el('p', { className: 'note', textContent: 'Энэ хуудсанд дахин орохын тулд линкээ хадгалаарай.' }));
+  const l = link(); l.className = 'alt'; box.append(l);
+  if (t.rules) box.append(el('div', { className: 'rules' }, el('h2', { textContent: 'Буцаалтын нөхцөл' }), el('p', { textContent: t.rules })));
   return [box];
 }
 function pass(t) {
   const used = t.status === 'used', code = el('div', { className: 'code' }, qr(ticketUrl(token)));
   if (used) code.append(el('p', { className: 'done', textContent: 'Тавтай морил, та орсон байна' }));
-  code.append(el('p', { className: 'who', textContent: t.name }), el('p', { className: 'no', textContent: `Тасалбар ${num(t.no)}` }));
   return [el('article', { className: `pass${used ? ' used' : ''}` },
-    el('header', {}, el('p', { textContent: 'Welcome to' }), el('h1', { textContent: 'New Year 2027' })), code,
-    el('dl', {}, ...row('Хэзээ', t.time), ...row('Хаана', t.place))),
-  used ? null : el('p', { className: 'note', textContent: 'Энэ QR-ыг хаалган дээр уншуулна. Нэг удаа л хүчинтэй тул бусдад бүү дамжуулаарай. Дэлгэцийн зургийг нь авч хадгалаарай.' }),
+    el('header', {}, el('p', { textContent: 'Welcome to' }), el('h1', {}, 'New Year ', el('span', { textContent: '2027' }))),
+    el('div', { className: 'who' }, el('strong', { textContent: t.name }), el('span', { textContent: num(t.no) })),
+    code, el('div', { className: 'tear' }), el('ul', { className: 'facts' }, ...facts(t))),
+  used ? null : el('p', { className: 'note', textContent: 'QR-аа хаалган дээр уншуулна. Нэг удаа л хүчинтэй тул бусдад бүү дамжуулаарай. Дэлгэцийн зургийг нь авч хадгалаарай.' }),
   used ? null : link()].filter(Boolean);
+}
+// QR анх гарч ирэхэд нэг удаа баяр хүргэнэ
+function party() {
+  const k = `ny27_party_${token.slice(0, 8)}`;
+  try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch { return; }
+  if (!window.Celebrate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = el('canvas', { className: 'fx' }); document.body.append(c);
+  const fx = window.Celebrate(c); fx.start(); setTimeout(fx.ease, 4000); setTimeout(() => c.remove(), 12000);
+}
+function show(t) {
+  const sig = JSON.stringify(t);
+  if (sig === shown) return;
+  shown = sig; $('view').replaceChildren(...(t.status === 'pending' ? pending(t) : pass(t)));
+  if (t.status === 'paid') party();
 }
 async function load() {
   clearTimeout(timer);
   let next = 15000;
   try {
-    const t = await api('ticket', { token }), sig = JSON.stringify(t);
-    if (sig !== shown) { shown = sig; $('view').replaceChildren(...(t.status === 'pending' ? pending(t) : pass(t))); }
+    const t = await api('ticket', { token }); show(t);
     if (t.status === 'used') next = 0;
   } catch (e) {
     const gone = e.code === 'not_found';

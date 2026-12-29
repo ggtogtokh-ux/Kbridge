@@ -9,7 +9,7 @@
   <link rel="icon" href="appicon.jpg" type="image/jpeg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="ticket.css?v=1" />
+  <link rel="stylesheet" href="ticket.css?v=2" />
 </head>
 <body class="">
 <main class="wrap wide">
@@ -30,8 +30,26 @@
           <div><label for="time">Хэзээ</label><input id="time" maxlength="60" /></div>
           <div><label for="place">Хаана</label><input id="place" maxlength="160" /></div>
         </div>
-        <label for="pay" style="margin-top:16px">Төлбөр хүлээн авах данс <small>(банк, дансны дугаар, эзэмшигчийн нэр)</small></label>
-        <textarea id="pay" maxlength="400"></textarea>
+        <label for="address" style="margin-top:16px">Хаяг, аль танхим <small>(эхний мөр нь "Хаяг хуулах" товчоор хуулагдана)</small></label>
+        <textarea id="address" maxlength="300"></textarea>
+        <div class="grid">
+          <div><label for="station">Метроны станц</label><input id="station" maxlength="100" /></div>
+          <div><label for="subway">Шугам <small>(таслалаар)</small></label><input id="subway" maxlength="30" /></div>
+          <div><label for="exit">Гарц</label><input id="exit" maxlength="10" /></div>
+          <div><label for="walk">Яаж очих</label><input id="walk" maxlength="80" /></div>
+        </div>
+        <h2 style="margin-top:24px">Төлбөр хүлээн авах данс</h2>
+        <div class="grid">
+          <div><label for="bank">Банк</label><input id="bank" maxlength="60" /></div>
+          <div><label for="account">Дансны дугаар</label><input id="account" maxlength="40" /></div>
+          <div><label for="holder">Эзэмшигчийн нэр</label><input id="holder" maxlength="60" /></div>
+        </div>
+        <label for="payLink" style="margin-top:16px">Toss эсвэл KakaoPay-ийн төлбөрийн линк <small>(заавал биш)</small></label>
+        <input id="payLink" type="url" maxlength="300" placeholder="https://" />
+        <label for="perks">Тасалбарт юу багтсан <small>(мөр бүрт нэг, хоосон бол харагдахгүй)</small></label>
+        <textarea id="perks" maxlength="600"></textarea>
+        <label for="rules">Буцаалтын нөхцөл <small>(хоосон бол харагдахгүй)</small></label>
+        <textarea id="rules" maxlength="600"></textarea>
         <label class="check"><input type="checkbox" id="open" /> Бүртгэл нээлттэй</label>
         <button class="main" id="save">Хадгалах</button>
       </form>
@@ -43,10 +61,11 @@
     <ul class="people" id="people" style="margin-top:12px"></ul>
   </div>
 </main>
-<script src="ticket.js?v=1"></script>
+<script src="ticket.js?v=2"></script>
 <script>
 const LABEL = { pending: 'Төлбөр хүлээж буй', paid: 'Төлсөн', used: 'Орсон', all: 'Бүгд' };
-const ERR = { bad_key: 'Нууц үг буруу байна.', pay_missing: 'Бүртгэл нээхийн өмнө төлбөр хүлээн авах дансаа бичээрэй.', invalid: 'Оруулсан мэдээллээ шалгаарай.', changed: 'Энэ бүртгэл өөрчлөгдсөн байна. Жагсаалт шинэчлэгдлээ.' };
+const ERR = { bad_key: 'Нууц үг буруу байна.', pay_missing: 'Бүртгэл нээхийн өмнө банк, дансны дугаар, эзэмшигчийн нэрээ бичээрэй.', pay_link: 'Төлбөрийн линк https:// гэж эхлэх ёстой.', invalid: 'Оруулсан мэдээллээ шалгаарай.', changed: 'Энэ бүртгэл өөрчлөгдсөн байна. Жагсаалт шинэчлэгдлээ.' };
+const TEXTS = ['time', 'place', 'address', 'station', 'subway', 'exit', 'walk', 'bank', 'account', 'holder', 'payLink', 'perks', 'rules'];
 let data, tab = 'pending', busy = false;
 async function run(action, body) {
   if (busy) return false;
@@ -64,7 +83,7 @@ async function run(action, body) {
 }
 function fill() {
   const s = data.settings;
-  for (const k of ['price', 'capacity', 'time', 'place', 'pay']) $(k).value = s[k];
+  for (const k of ['price', 'capacity', ...TEXTS]) $(k).value = s[k];
   $('open').checked = s.open;
 }
 function person(t) {
@@ -77,7 +96,7 @@ function person(t) {
   } else acts.append(btn('Ороогүй болгох', () => { if (confirm(`${t.name} (${num(t.no)}) дахин орох боломжтой болно. Буцаах уу?`)) run('mark', { token: t.token, to: 'undo' }); }));
   acts.append(btn('Линк хуулах', (e) => copy(ticketUrl(t.token), e.target)));
   return el('li', {}, el('div', {}, el('b', { textContent: `${num(t.no)} ${t.name}` }),
-    el('p', { textContent: [t.phone, t.payer !== t.name ? `шилжүүлэгч: ${t.payer}` : '', LABEL[t.status], new Date(t.at).toLocaleString('sv-SE').slice(5, 16)].filter(Boolean).join(', ') })), acts);
+    el('p', { textContent: [t.phone, t.payer !== t.name ? `шилжүүлэгч: ${t.payer}` : '', t.status === 'pending' && t.claimedAt ? 'шилжүүлсэн гэсэн' : LABEL[t.status], new Date(t.at).toLocaleString('sv-SE').slice(5, 16)].filter(Boolean).join(', ') })), acts);
 }
 function paint() {
   const n = { pending: 0, paid: 0, used: 0 }; data.tickets.forEach((t) => { n[t.status]++; }); n.all = data.tickets.length;
@@ -87,12 +106,13 @@ function paint() {
   $('tabs').replaceChildren(...Object.keys(LABEL).map((k) => { const b = el('button', { type: 'button', textContent: `${LABEL[k]} ${n[k]}`, onclick: () => { tab = k; paint(); } }); b.setAttribute('aria-pressed', String(k === tab)); return b; }));
   const q = $('q').value.trim().toLowerCase(), digits = q.replace(/\D/g, '');
   const list = data.tickets.filter((t) => (tab === 'all' || t.status === tab) && (!q || `${t.name} ${t.payer}`.toLowerCase().includes(q) || (digits && (t.phone.includes(digits) || t.no === Number(digits)))));
+  if (tab === 'pending') list.sort((a, b) => !!b.claimedAt - !!a.claimedAt || b.no - a.no); // шилжүүлсэн гэснийг эхэнд
   $('people').replaceChildren(...(list.length ? list.map(person) : [el('p', { className: 'note', textContent: q ? 'Олдсонгүй.' : 'Энд одоогоор хүн алга.' })]));
 }
 $('login').onsubmit = async (e) => { e.preventDefault(); if (await run('list')) { fill(); $('setBox').open = !data.settings.open; } };
 $('settings').onsubmit = async (e) => {
   e.preventDefault();
-  if (await run('settings', { settings: { open: $('open').checked, price: Number($('price').value), capacity: Number($('capacity').value), time: $('time').value, place: $('place').value, pay: $('pay').value } })) { fill(); $('save').textContent = 'Хадгаллаа'; setTimeout(() => { $('save').textContent = 'Хадгалах'; }, 1600); }
+  if (await run('settings', { settings: { open: $('open').checked, price: Number($('price').value), capacity: Number($('capacity').value), ...Object.fromEntries(TEXTS.map((k) => [k, $(k).value])) } })) { fill(); $('save').textContent = 'Хадгаллаа'; setTimeout(() => { $('save').textContent = 'Хадгалах'; }, 1600); }
 };
 $('q').oninput = paint;
 setInterval(async () => {

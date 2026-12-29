@@ -15,7 +15,7 @@ h2 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
 .panel { background: rgba(20,9,11,.95); border: 1px solid var(--line); border-radius: 20px; padding: 20px; margin-top: 20px; }
 label { display: block; font-size: 15px; font-weight: 600; margin: 16px 0 6px; }
 label:first-of-type { margin-top: 0; }
-#payerBox label { margin-top: 16px; }
+#payerBox label { margin-top: 4px; }
 label small { font-weight: 400; color: var(--soft); }
 input, textarea { width: 100%; font: inherit; color: #fff; background: #1D0E11; border: 1px solid rgba(255,255,255,.34); border-radius: 12px; min-height: 52px; padding: 12px 16px; }
 textarea { min-height: 96px; resize: vertical; }
@@ -32,21 +32,81 @@ button:disabled { opacity: .55; cursor: wait; }
 .price { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
 .price strong { font-size: 26px; font-weight: 900; letter-spacing: -.02em; }
 
+/* Урилга: зураг, доор нь тасархай ирмэгтэй тасалбарын хуудас */
+.party { /* Unbounded-д Ө, Ү байхгүй: зөвхөн латин гарчиг, тоонд хэрэглэнэ */ --paper: #FFF8EC; --mut: #6A5558; --disp: Unbounded, Inter, sans-serif; background: #22050A; }
+.party::before { content: none; }
+.poster { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 430px; padding: 20px; background: linear-gradient(rgba(34,5,10,.5), rgba(34,5,10,0) 26%, rgba(34,5,10,0) 45%, #22050A 97%), url(newyear-stage.jpg) 50% 0 / auto 420px no-repeat; }
+.title p, .pass header p { font: 500 17px/1.3 var(--disp); }
+.title h1, .pass header h1 { font: 800 clamp(34px,10.4vw,64px)/1.04 var(--disp); letter-spacing: -.045em; }
+.title h1 span, .pass header h1 span { display: block; font-size: 1.9em; line-height: .95; color: var(--gold); }
+.sheet, .pass { color: var(--ink); background: var(--paper); border-radius: 24px; }
+.sheet { margin: 8px 16px 48px; padding: 24px 22px; }
+.sheet .main, .pay .main { font-size: 18px; font-weight: 800; color: #fff; background: #C70F17; min-height: 60px; }
+.facts { list-style: none; display: grid; gap: 16px; }
+.facts li { display: grid; grid-template-columns: 24px 1fr; gap: 14px; }
+.facts b { display: block; font-size: 17px; line-height: 1.4; }
+.facts span { display: block; white-space: pre-line; font-size: 15px; color: var(--mut); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tools > * { display: inline-grid; place-items: center; min-height: 44px; padding: 8px 14px; border-radius: 12px; font-size: 15px; font-weight: 700; text-decoration: none; color: var(--ink); background: #F3DFC0; }
+.metro { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 6px; }
+.metro i { min-width: 28px; height: 28px; padding: 0 8px; border-radius: 14px; font: 800 16px/28px Inter, sans-serif; text-align: center; color: #fff; }
+.metro span { font-weight: 600; color: var(--ink); }
+.metro em { padding: 2px 10px; border-radius: 6px; font-style: normal; font-size: 15px; font-weight: 800; background: #FFD23F; }
+.ic { width: 24px; height: 24px; fill: none; stroke: #C70F17; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tear { position: relative; height: 0; margin: 26px -22px; border-top: 2px dashed #DCC9AE; }
+.tear::before, .tear::after { content: ''; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: #22050A; }
+.tear::before { left: -12px; } .tear::after { right: -12px; }
+.perks, .rules { margin-top: 24px; }
+.sheet h2, .rules h2 { font-size: 16px; }
+.perks ul { margin: 6px 0 0 20px; } .perks li::marker { color: #C70F17; }
+.rules p { white-space: pre-line; font-size: 15px; margin-top: 4px; opacity: .85; }
+.sheet .price { border-color: transparent; padding: 0; margin-bottom: 22px; flex-wrap: wrap; }
+.sheet .price strong { font: 800 30px/1.1 var(--disp); letter-spacing: -.045em; }
+.sheet input { color: var(--ink); background: #fff; border-color: #A48F84; }
+.sheet ::placeholder { color: #76655F; }
+.sheet .note { color: var(--mut); } .sheet .err { color: #B00D14; }
+.sheet #mine { margin: 0 0 22px; color: var(--ink); background: var(--gold); }
+.sheet details { margin-top: 14px; } .sheet summary { font-size: 15px; font-weight: 600; padding: 10px 0; cursor: pointer; }
+.party :focus-visible { outline-color: #2F7BFF; }
+@media (min-width: 900px) {
+  .invite { display: grid; grid-template-columns: 1fr minmax(440px,480px); }
+  .poster { position: sticky; top: 0; height: 100vh; padding: 32px 40px 44px; background: linear-gradient(rgba(34,5,10,.55), rgba(34,5,10,0) 24%, rgba(34,5,10,0) 50%, rgba(34,5,10,.94)), url(newyear-stage.jpg) 50% 20% / cover; }
+  .title p { font-size: 22px; } .title h1 { font-size: clamp(48px,5.4vw,84px); }
+  .sheet { align-self: center; margin: 40px 40px 40px 32px; padding: 32px; }
+  .sheet .tear { margin-inline: -32px; }
+}
+
+/* Төлбөр */
+.pay { background: #3A0A11; border: 0; padding: 22px; }
+.pay h1 { font-size: 28px; font-weight: 800; line-height: 1.15; margin-top: 24px; }
+.steps { list-style: none; display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; font-size: 13px; font-weight: 600; color: var(--soft); }
+.steps li { border-top: 4px solid rgba(255,255,255,.2); padding-top: 8px; }
+.steps .did { border-color: var(--gold); }
+.steps [aria-current] { border-color: #fff; color: #fff; }
+.copy { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.when + .copy { margin-top: 12px; }
+.copy span { display: block; font-size: 14px; color: var(--soft); }
+.copy strong { font-size: 21px; line-height: 1.3; overflow-wrap: anywhere; user-select: all; }
+.copy button { flex: none; min-height: 44px; padding: 8px 14px; font-size: 15px; background: #5C1A23; }
+.sender { margin-top: 16px; } .sender b { color: var(--gold); }
+.pay .main { background: var(--gold); color: var(--ink); }
+.alt { width: 100%; margin-top: 12px; background: #5C1A23; }
+.checking { margin-top: 18px; padding: 14px 16px; border-radius: 12px; font-weight: 600; color: var(--ink); background: var(--paper); }
+
 /* Тасалбар */
-.pass { margin-top: 20px; border-radius: 24px; overflow: hidden; color: var(--ink); background: #fff; }
-.pass header { position: relative; text-align: center; color: #fff; padding: 26px 16px 24px; background: linear-gradient(rgba(60,4,8,.5), rgba(60,4,8,.9)), url(newyear-stage.jpg) 50% 18% / cover; }
-.pass header p { font-size: 20px; font-weight: 700; }
-.pass header h1 { font-size: clamp(38px,11vw,50px); color: var(--gold); }
-.pass .code { padding: 22px 22px 8px; text-align: center; }
-.pass .code svg { display: block; width: min(100%,280px); margin: 0 auto; }
-.pass .who { font-size: 26px; font-weight: 900; letter-spacing: -.02em; line-height: 1.2; margin-top: 14px; overflow-wrap: anywhere; }
-.pass .no { font-weight: 600; color: #5d4f52; }
-.pass dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; padding: 14px 24px 24px; font-size: 15px; }
-.pass dt { color: #5d4f52; }
-.pass dd { font-weight: 700; overflow-wrap: anywhere; }
+.pass { margin-top: 20px; overflow: hidden; }
+.pass header { color: #fff; min-height: 264px; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px 22px; background: linear-gradient(rgba(34,5,10,0) 30%, rgba(34,5,10,.95) 96%), url(newyear-stage.jpg) 50% 12% / auto 330px; }
+.pass header h1 { font-size: clamp(30px,8.6vw,38px); }
+.pass .who { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 20px 22px; }
+.pass .who strong { font-size: 25px; font-weight: 800; line-height: 1.2; letter-spacing: -.025em; overflow-wrap: anywhere; min-width: 0; }
+.pass .who span { font-weight: 700; color: var(--mut); }
+.pass .facts { padding: 0 22px 26px; }
+.pass .tear { margin: 24px 0; }
+.pass .code { padding: 0 22px; text-align: center; }
+.pass .code svg { display: block; width: min(100%,270px); margin: 0 auto; background: #fff; border-radius: 16px; }
 .pass.used .code svg { opacity: .14; }
-.pass .done { font-size: 20px; font-weight: 900; color: #17764F; margin-top: 12px; }
-.acct { white-space: pre-line; font-size: 18px; font-weight: 700; line-height: 1.5; background: #1D0E11; border-radius: 12px; padding: 14px 16px; margin: 6px 0 12px; overflow-wrap: anywhere; user-select: all; }
+.pass .done { font-size: 19px; font-weight: 800; color: #17664A; margin-top: 12px; }
+.fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; }
 
 /* Удирдлага */
 .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 0 16px; }
