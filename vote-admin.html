@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Санал хураалтын удирдлага — K-Bridge</title>
+  <link rel="icon" href="appicon.jpg" type="image/jpeg" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { font: 16px/1.55 Inter, system-ui, sans-serif; background: #0B0506; color: #fff; padding: 32px 16px; }
+    main { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 26px; letter-spacing: -.02em; margin-bottom: 20px; }
+    h2 { font-size: 17px; margin: 24px 0 6px; color: #F3C46B; }
+    label { display: block; margin-bottom: 6px; }
+    input, button { font: inherit; width: 100%; min-height: 52px; border-radius: 12px; padding: 0 16px; }
+    input { background: #1D0E11; border: 1px solid #6b4a4e; color: #fff; }
+    button { margin-top: 12px; border: 0; background: #E5141B; color: #fff; font-weight: 700; cursor: pointer; }
+    button.open { background: #F3C46B; color: #2A0A05; }
+    button:disabled { opacity: .55; }
+    :focus-visible { outline: 3px solid #F3C46B; outline-offset: 2px; }
+    li { padding: 5px 0; overflow-wrap: anywhere; }
+    #msg { color: #FFB4A8; margin-top: 12px; min-height: 1.5em; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Санал хураалтын удирдлага</h1>
+  <form id="login">
+    <label for="key">Админ нууц үг</label>
+    <input id="key" type="password" autocomplete="current-password" required />
+    <button>Нэвтрэх</button>
+  </form>
+  <section id="panel" hidden>
+    <p id="status"></p>
+    <button id="toggle"></button>
+    <button id="reload" style="background:#2b1518">Дүн шинэчлэх</button>
+    <div id="results"></div>
+  </section>
+  <p id="msg" role="alert"></p>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const API = ['localhost', '127.0.0.1'].includes(location.hostname) ? '/nyvote' : 'https://asia-northeast3-k-bridge-684ca.cloudfunctions.net/nyvote';
+  const NAMES = { leader: 'Шилдэг Leader', club: 'Шилдэг Club', member: 'Шилдэг Member' };
+  const LABEL = { soon: 'Эхлээгүй', open: 'Нээлттэй', closed: 'Хаагдсан, ялагч сайт дээр харагдаж байна' };
+  let current;
+  async function call(status) {
+    $('msg').textContent = '';
+    document.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'admin', key: $('key').value, status }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error);
+      current = j.status;
+      $('login').hidden = true; $('panel').hidden = false;
+      $('status').textContent = 'Төлөв: ' + LABEL[j.status];
+      $('toggle').textContent = j.status === 'open' ? 'Хааж, ялагчийг зарлах' : j.status === 'closed' ? 'Дахин нээх' : 'Санал хураалт нээх';
+      $('toggle').className = j.status === 'open' ? '' : 'open';
+      $('results').replaceChildren(...Object.keys(NAMES).flatMap((k) => {
+        const h = document.createElement('h2'), ol = document.createElement('ol');
+        h.textContent = `${NAMES[k]}: нийт ${j.totals[k]} санал`;
+        j.results[k].slice(0, 10).forEach((x) => { const li = document.createElement('li'); li.textContent = `${x.name}, ${x.votes} санал`; ol.append(li); });
+        return [h, ol];
+      }));
+    } catch (e) {
+      $('msg').textContent = e.message === 'bad_key' ? 'Нууц үг буруу байна.' : 'Холбогдож чадсангүй. Дахин оролдоорой.';
+    }
+    document.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+  }
+  $('login').onsubmit = (e) => { e.preventDefault(); call(); };
+  $('reload').onclick = () => call();
+  $('toggle').onclick = () => {
+    if (current === 'open' && !confirm('Санал хураалтыг хааж, ялагчийг сайт дээр харуулах уу?')) return;
+    call(current === 'open' ? 'closed' : 'open');
+  };
+</script>
+</body>
+</html>
